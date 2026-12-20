@@ -38,6 +38,36 @@ Atinge **99,98% da entropia máxima de Shannon** preservando simetria espacial r
 
 ---
 
+## Aplicações Reais na Impressão 3D (FDM & Resina SLA)
+
+Um dos maiores diferenciais do **Sator Tensor Engine** na fabricação aditiva é gerar peças **100% proporcionais e harmônicas em todas as direções** a partir de apenas **9 sementes** — eliminando horas de modelagem manual no CAD/Blender e permitindo criar séries personalizadas exclusivas (cada nome de cliente gera uma geometria única e irrepetível).
+
+### 1. Luminárias & Abajures Paramétricos (Projeção de Sombras Simétricas)
+A malha modular bissimétrica cria aberturas geométricas perfeitamente distribuídas: quando iluminada por dentro com LED quente, projeta padrões simétricos de luz e sombra sobre mesas e paredes.
+
+![Luminária Paramétrica Impressa em 3D](docs/images/print3d_lamp.jpg)
+
+### 2. Medalhões, Quadros em Baixo-Relevo & Troféus (Zero Suportes)
+Relevos arquitetônicos escalonados com base sólida contínua são **100% imprimíveis sem suportes** em qualquer impressora FDM (Bambu Lab, Prusa, Ender) usando filamento Silk Gold, PLA Matte ou troca de cor por camada (*filament swap*).
+
+![Medalhão Arquitetônico em Baixo-Relevo na Mesa PEI](docs/images/print3d_medallion.jpg)
+
+### 3. Vasos Paramétricos, Esculturas de Mesa & Peças de Decoração
+Projetando o campo de alturas harmônicas sobre superfícies curvas ou volumes $D_{3d}$, o motor gera vasos facetados, totens, cristais decorativos, peças de jogos de tabuleiro e chaveiros geométricos sob demanda.
+
+![Vaso Paramétrico e Escultura Cristalina Impressos em 3D](docs/images/print3d_vase_sculpture.jpg)
+
+#### Recomendações Rápidas para Fatiador (OrcaSlicer / PrusaSlicer / Cura)
+- **Altura de camada:** `0.16 mm` a `0.20 mm` (FDM) ou `0.05 mm` (Resina SLA para microdetalhes).
+- **Suportes:** **Desligados** para medalhões/relevos com base sólida; ativar suporte tipo árvore apenas para cristais vazados em $D_{3d}$.
+- **Preenchimento (Infill):** `15% Gyroid` (resistência leve) ou `Vase Mode` para luminárias e vasos.
+- **Gerar `.STL` direto pelo CLI:**
+  ```bash
+  python scripts/sator_engine_pro.py stl --key "NomeDoCliente" --prime 23 --layer 4 --mode primes --out peca_3d.stl
+  ```
+
+---
+
 ## Como Foi Descoberto (Fundamento Científico)
 
 A arquitetura nasceu da análise algébrica do **Quadrado de Sator** (*SATOR–AREPO–TENET–OPERA–ROTAS*, século I d.C.) codificado no alfabeto latino clássico de **23 letras** — que, por ser um número primo, define naturalmente o corpo finito $\mathbb{F}_{23}$.
