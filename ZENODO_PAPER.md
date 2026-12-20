@@ -1,5 +1,6 @@
 # Do Quadrado de Sator ao Teorema do Invariante Universal em $\mathbb{F}_p$: Arquitetura Posicional de 9 Órbitas, Elevação Tensorial $D_{3d}$ e Aplicações Multidisciplinares
 
+**Autor / Criador:** watson9898 (https://github.com/watson9898/sator-tensor-engine)  
 **Tipo de Trabalho:** Preprint Interdisciplinar / Artigo Metodológico (Pronto para Submissão no Zenodo)  
 **Áreas:** Matemática Discreta · Álgebra Modular ($\mathbb{F}_p$) · Computação Gráfica Procedural · Teoria da Informação · História da Ciência  
 **Palavras-chave:** Quadrado de Sator; Matrizes Bissimétricas; Corpos Finitos Primos $\mathbb{F}_p$; Grupo Cristalográfico $D_{3d}$; Teorema do Invariante Universal; Entropia de Shannon; Geração Procedural 3D; Assinatura Geométrica.

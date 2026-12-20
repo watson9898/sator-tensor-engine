@@ -1,6 +1,6 @@
 bl_info = {
     "name": "Sator Tensor Crystal Generator (F_p)",
-    "author": "Sator Studio Pro",
+    "author": "watson9898 (Sator Tensor Engine)",
     "version": (1, 0, 0),
     "blender": (3, 6, 0),
     "location": "View3D > Add > Mesh > Sator Tensor Crystal",

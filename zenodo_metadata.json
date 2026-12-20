@@ -1,5 +1,10 @@
 {
   "title": "Do Quadrado de Sator ao Teorema do Invariante Universal em F_p: Arquitetura Posicional de 9 Órbitas, Elevação Tensorial D_3d e Aplicações Multidisciplinares",
+  "creators": [
+    {
+      "name": "watson9898"
+    }
+  ],
   "upload_type": "publication",
   "publication_type": "preprint",
   "description": "Artigo interdisciplinar e laboratório computacional que formaliza a expansão bissimétrica modular 2D e a elevação harmônica 3D (grupo cristalográfico D_3d) a partir de 9 órbitas independentes sobre qualquer corpo finito primo F_p, demonstrando o Teorema do Invariante Universal Sigma = s_0 + p(p+1) e apresentando aplicações práticas em geração procedural 3D (.OBJ), assinaturas geométricas determinísticas (.SVG/.PNG) e amostragem simétrica de alta entropia.",
