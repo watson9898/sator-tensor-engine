@@ -207,7 +207,7 @@ class SatorEngine:
 
 
 def main():
-    p = argparse.ArgumentParser(description="Sator Tensor Engine Pro CLI")
+    p = argparse.ArgumentParser(description="Sator Tensor Engine Pro CLI (v2.0 — D_3d + OmniF23)")
     sub = p.add_subparsers(dest="cmd", required=True)
     for name in ("svg", "obj", "terrain", "stl", "wav", "sign"):
         sp = sub.add_parser(name)
@@ -218,7 +218,24 @@ def main():
         sp.add_argument("--style", default="mosaic")
         sp.add_argument("--mode", default="primes")
         sp.add_argument("--out", default="output")
+
+    sp_omni = sub.add_parser(
+        "omni",
+        help="Universal Shape-Agnostic OmniF23 v2.0 engine (audit|scale|stl|xyz|poscar|obj)",
+    )
+    sp_omni.add_argument("omni_args", nargs=argparse.REMAINDER, help="Arguments passed to omni_f23_engine.py")
+
     args = p.parse_args()
+    if args.cmd == "omni":
+        import sys
+        script_dir = os.path.dirname(os.path.abspath(__file__))
+        if script_dir not in sys.path:
+            sys.path.insert(0, script_dir)
+        import omni_f23_engine
+        sys.argv = ["omni_f23_engine.py"] + list(args.omni_args)
+        omni_f23_engine.main()
+        return
+
     seed_key = args.text if args.cmd == "sign" and args.text else args.key
     orbs = orbits_from_key(seed_key, args.prime)
     eng = SatorEngine(orbs, args.prime)

@@ -1,0 +1,278 @@
+"""
+Automated verification test suite for Sator & OmniFp Tensor Engine (v2.1).
+Covers:
+  - v1.0: D_2 bisymmetry, D_3d 3D crystallographic symmetry, central plane fidelity,
+    Universal Cycle Invariant Sigma = s0 + p(p+1) across primes
+  - Parity obstruction on odd D_3d cubes vs exact 100% uniformity of Phi_p
+  - Korobov-Galois & 3D Plastic Constant (rho_3) hybrid vectors (F_23 94% Hermite,
+    F_233 92.7% Hermite, F_1009 89.3% Hermite)
+  - Simultaneous zero dimers on SC (Z=6), BCC (Z=8), and FCC (Z=12)
+  - Universal shape-agnostic guarantee (>=99% entropy & positive Warren-Cowley anti-clustering)
+    across SDF shapes, conformal Fibonacci+Pi curved shells (fib_sphere, fib_torus),
+    elliptic Cube-to-Sphere diffeomorphism, and arbitrary graphs
+  - Topological dangling-node pruning (min_degree >= 2)
+  - Exporters (.xyz, .poscar, .obj, watertight binary .stl with optional --base-plate)
+  - 3D Direct-Stiffness FEA physics solver (analytical single-bar verification, equilibrium
+    residual < 1e-7, and iso-mass peak stress & stiffness benchmark)
+"""
+
+from __future__ import annotations
+
+import itertools
+import math
+import os
+import struct
+import sys
+
+import numpy as np
+import pytest
+
+ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SCRIPTS_DIR = os.path.join(ROOT_DIR, "scripts")
+if SCRIPTS_DIR not in sys.path:
+    sys.path.insert(0, SCRIPTS_DIR)
+
+import fea_truss_benchmark as fea
+import omni_f23_engine as omni
+import sator_engine_pro as sator
+
+
+# =============================================================================
+# 1. SATOR ENGINE v1.0 ALGEBRAIC INVARIANTS
+# =============================================================================
+
+def test_sator_v1_d3d_symmetry_and_plane_fidelity():
+    eng = sator.SatorEngine(sator.SATOR_ORBITS_23, p=23)
+    eng.expand_to(4)
+
+    for x in range(-4, 5):
+        for y in range(-4, 5):
+            assert eng.get_3d(x, y, 0) == eng.get_2d(x, y)
+            for z in range(-4, 5):
+                val = eng.get_3d(x, y, z)
+                assert eng.get_3d(-x, -y, -z) == val
+                for px, py, pz in itertools.permutations((x, y, z)):
+                    assert eng.get_3d(px, py, pz) == val
+
+
+@pytest.mark.parametrize("prime", [11, 17, 23, 29, 101])
+def test_universal_cycle_invariant_all_primes(prime: int):
+    orbs = sator.orbits_from_key("PompeiiSator", prime)
+    eng = sator.SatorEngine(orbs, p=prime)
+    eng.expand_to(prime)
+    expected = eng.center + prime * (prime + 1)
+    assert eng.universal_invariant == expected
+
+    axis_sum = sum(eng.get_3d(k, 0, 0) for k in range(-prime, prime + 1))
+    d1_2d = sum(eng.get_3d(k, k, 0) for k in range(-prime, prime + 1))
+    d2_2d = sum(eng.get_3d(k, -k, 0) for k in range(-prime, prime + 1))
+    d1_3d = sum(eng.get_3d(k, k, k) for k in range(-prime, prime + 1))
+    d2_3d = sum(eng.get_3d(k, k, -k) for k in range(-prime, prime + 1))
+
+    assert axis_sum == expected
+    assert d1_2d == expected
+    assert d2_2d == expected
+    assert d1_3d == expected
+    assert d2_3d == expected
+    if prime == 23:
+        assert expected == 565
+
+
+def test_parity_obstruction_odd_d3d_cube():
+    eng = sator.SatorEngine(sator.SATOR_ORBITS_23, p=23)
+    counts = np.zeros(24, dtype=int)
+    for x in range(-4, 5):
+        for y in range(-4, 5):
+            for z in range(-4, 5):
+                counts[eng.get_3d(x, y, z)] += 1
+
+    assert counts.sum() == 729
+    assert counts[13] == 49
+    assert counts[13] % 2 == 1
+    for state in range(1, 24):
+        if state != 13:
+            assert counts[state] % 2 == 0
+
+
+# =============================================================================
+# 2. KOROBOV-GALOIS & PLASTIC RHO_3 CORE THEOREMS (MATCHING LEAN 4 PROOFS)
+# =============================================================================
+
+def test_korobov_f23_exact_uniformity_23_cubed():
+    grid = np.mgrid[0:23, 0:23, 0:23].reshape(3, -1).T
+    states = omni.korobov_f23(grid)
+    counts = np.bincount(states, minlength=23)
+    assert len(states) == 12167
+    assert np.all(counts == 529)
+    _, eff = omni.shannon_efficiency(states, 23)
+    assert math.isclose(eff, 100.0, rel_tol=1e-12)
+
+
+def test_korobov_f23_exclusion_ball_92_neighbors():
+    ball = omni.verify_exclusion_ball(23, vec=(1, 3, 9), max_r=4)
+    assert ball["d_min_sq"] == 9.0
+    assert math.isclose(float(ball["d_min"]), 3.0)
+    assert ball["free_neighbors"] == 92
+    assert float(ball["hermite_ratio_pct"]) > 93.9
+
+
+def test_hybrid_plastic_rho3_improves_f233_packing():
+    vec = omni.korobov_vector_for_prime(233)
+    ball = omni.verify_exclusion_ball(233, vec=vec, max_r=8)
+    assert float(ball["hermite_ratio_pct"]) > 92.0
+    assert int(ball["free_neighbors"]) >= 1000
+
+
+def test_korobov_f23_simultaneous_zero_dimers_sc_bcc_fcc():
+    for lattice in ("SC", "BCC", "FCC"):
+        _, nn_steps = omni._lattice_basis_and_nn(lattice)
+        for du, dv, dw in nn_steps:
+            delta = (int(du) + 3 * int(dv) + 9 * int(dw)) % 23
+            assert delta != 0, f"Dimer collision on {lattice} for step {(du, dv, dw)}"
+
+
+def test_korobov_f23_6_class_sc_zero_self_bonds():
+    for s in range(23):
+        c0 = s % 6
+        for step in (1, 3, 9):
+            c1 = ((s + step) % 23) % 6
+            assert c1 != c0
+
+
+# =============================================================================
+# 3. UNIVERSAL SHAPE-AGNOSTIC PIPELINE (>=99% ENTROPY + PRUNING + FIBONACCI+PI)
+# =============================================================================
+
+@pytest.mark.parametrize(
+    "shape,lattice,radius,k_classes",
+    [
+        ("sphere", "FCC", 4.2, 5),
+        ("fib_sphere", "FCC", 3.7, 5),
+        ("cylinder", "BCC", 4.0, 5),
+        ("torus", "SC", 4.2, 6),
+        ("fib_torus", "SC", 4.2, 6),
+        ("hollow_dome", "FCC", 4.4, 5),
+        ("cone", "BCC", 4.2, 5),
+        ("cube", "SC", 3.5, 6),
+        ("ellipsoid", "FCC", 4.0, 5),
+        ("diffeo_sphere", "SC", 5.0, 6),
+    ],
+)
+def test_universal_shapes_entropy_pruning_and_strengthening(
+    shape: str, lattice: str, radius: float, k_classes: int
+):
+    st = omni.build_by_shape_name(shape=shape, lattice=lattice, radius=radius, k_classes=k_classes)
+    rep = omni.structure_report(st, compare_random_trials=10)
+    assert rep["nodes"] >= 100
+    assert rep["min_degree"] >= 2
+    assert rep["entropy_fp_pct"] >= 99.0
+    assert rep["entropy_fp_pct"] + 1e-6 >= rep["entropy_fp_lower_bound_pct"]
+    assert rep["entropy_k_pct"] >= 99.5
+    assert rep["fp_self_bonds"] == 0
+    assert rep["anti_clustering_pct"] > 70.0
+    assert rep["mean_warren_cowley"] > 0.70
+    assert rep["k_self_bonds"] < rep["random_baseline_self_bonds_mean"]
+
+
+def test_arbitrary_graph_adapter_and_determinism():
+    rng = np.random.default_rng(42)
+    base = np.mgrid[0:5, 0:5, 0:5].reshape(3, -1).T.astype(float)
+    coords = base + rng.uniform(-0.18, 0.18, size=base.shape)
+    n = len(coords)
+    adj = [[] for _ in range(n)]
+    for i in range(n):
+        dists = np.linalg.norm(coords - coords[i], axis=1)
+        nbrs = np.where((dists > 1e-9) & (dists < 1.35))[0]
+        adj[i] = [int(j) for j in nbrs]
+
+    st1 = omni.build_omni_structure("IrregularGraph", custom_graph=(coords, adj), k_classes=5)
+    st2 = omni.build_omni_structure("IrregularGraph", custom_graph=(coords, adj), k_classes=5)
+    assert np.array_equal(st1.states_f23, st2.states_f23)
+    assert np.array_equal(st1.classes_k, st2.classes_k)
+
+    rep = omni.structure_report(st1, compare_random_trials=10)
+    assert rep["entropy_fp_pct"] >= 99.0
+    assert rep["entropy_k_pct"] >= 99.5
+    assert rep["fp_self_bonds"] == 0
+    assert rep["anti_clustering_pct"] > 70.0
+
+
+def test_large_scale_n_over_1000_and_large_primes_over_1000():
+    st = omni.build_omni_structure("Sphere_N1k", omni.sdf_sphere(4.6), bbox_radius=5.0, lattice="FCC", k_classes=5)
+    rep = omni.structure_report(st, compare_random_trials=5)
+    assert rep["nodes"] > 1000
+    assert rep["entropy_fp_pct"] >= 99.99
+    assert rep["fp_self_bonds"] == 0
+
+    vec = omni.korobov_vector_for_prime(1009)
+    ball = omni.verify_exclusion_ball(1009, vec=vec, max_r=11)
+    assert float(ball["d_min"]) >= 10.0
+    assert int(ball["free_neighbors"]) > 4000
+
+
+# =============================================================================
+# 4. EXPORTERS (.XYZ, .POSCAR, .OBJ, WATERTIGHT BINARY .STL WITH BASE PLATE)
+# =============================================================================
+
+def test_omni_exporters_xyz_poscar_obj_solid_stl_and_base_plate(tmp_path):
+    st = omni.build_by_shape_name("torus", lattice="SC", radius=3.2, k_classes=6)
+
+    xyz_path = str(tmp_path / "torus.xyz")
+    poscar_path = str(tmp_path / "torus.poscar")
+    obj_path = str(tmp_path / "torus.obj")
+    stl_path = str(tmp_path / "torus_solid.stl")
+    stl_base_path = str(tmp_path / "torus_base.stl")
+
+    n_xyz = omni.export_xyz(st, xyz_path)
+    n_poscar = omni.export_poscar(st, poscar_path)
+    nv_obj, ne_obj = omni.export_truss_obj(st, obj_path)
+    n_struts, n_tris = omni.export_solid_stl(st, stl_path, sides=6, base_plate=False)
+    n_struts_b, n_tris_b = omni.export_solid_stl(st, stl_base_path, sides=6, base_plate=True)
+
+    assert n_xyz == len(st.coords)
+    assert n_poscar == len(st.coords)
+    assert nv_obj == len(st.coords) and ne_obj > 0
+    assert n_struts == ne_obj == n_struts_b
+    assert n_tris_b > n_tris  # base plate adds extra triangles
+
+    for path, expected_tris in ((stl_path, n_tris), (stl_base_path, n_tris_b)):
+        data = open(path, "rb").read()
+        assert len(data) == 84 + 50 * expected_tris
+        tri_count = struct.unpack("<I", data[80:84])[0]
+        assert tri_count == expected_tris
+        for idx in range(0, min(expected_tris, 200)):
+            offset = 84 + idx * 50
+            vals = struct.unpack("<12fH", data[offset:offset + 50])
+            nx, ny, nz = vals[0], vals[1], vals[2]
+            assert math.isclose(math.sqrt(nx * nx + ny * ny + nz * nz), 1.0, abs_tol=1e-4)
+            assert all(math.isfinite(v) for v in vals[:12])
+
+
+# =============================================================================
+# 5. 3D DIRECT-STIFFNESS FEA PHYSICS BENCHMARK VALIDATION
+# =============================================================================
+
+def test_fea_analytical_single_bar_exact():
+    """Verifies K_eff == E * A / L and sigma == E * strain on a single vertical bar."""
+    coords = np.array([[0.0, 0.0, 0.0], [0.0, 0.0, 2.0]])
+    edges = np.array([[0, 1]])
+    area = 0.25
+    E = 1000.0
+    strain = 0.01
+    res = fea.solve_uniaxial_compression_fea(
+        coords, edges, np.array([area]), axis=2, strain=strain, youngs_modulus=E, platen_frac=0.1
+    )
+    expected_k = E * area / 2.0
+    expected_stress = E * strain
+    assert math.isclose(res["k_eff"], expected_k, rel_tol=1e-6)
+    assert math.isclose(res["max_stress"], expected_stress, rel_tol=1e-6)
+    assert res["residual"] < 1e-9
+
+
+def test_fea_iso_mass_sphere_fcc_reduces_peak_stress_and_satisfies_equilibrium():
+    st = omni.build_by_shape_name("sphere", lattice="FCC", radius=2.6, k_classes=5)
+    res = fea.benchmark_shape_fea(st, random_trials=8)
+    assert res["max_equilibrium_residual"] < 1e-7
+    assert res["omni_isotropy"] > 0.90
+    assert res["peak_stress_reduction_vs_random_pct"] > 0.0
+    assert res["stiffness_vs_random_pct"] >= -0.5

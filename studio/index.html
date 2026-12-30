@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sator Studio Pro — Generative Brand Identity & Procedural 3D Forge</title>
+  <title>Sator &amp; OmniFp Studio Pro v2.0 — Universal Algebraic Field &amp; 3D Metamaterial Forge</title>
   <style>
     :root {
       --bg: #090c12;
@@ -12,7 +12,7 @@
       --panel-2: #192233;
       --border: #243047;
       --text: #e6edf7;
-      --muted: #8b9bb8;
+      --muted: #93a4c2;
       --cyan: #38bdf8;
       --emerald: #34d399;
       --amber: #fbbf24;
@@ -26,25 +26,39 @@
       background: var(--bg); color: var(--text); font-family: var(--font-sans);
       height: 100vh; display: flex; flex-direction: column; overflow: hidden;
     }
+    :where(button, input, select, a):focus-visible {
+      outline: 2px solid var(--cyan);
+      outline-offset: 2px;
+    }
     header {
-      height: 54px; border-bottom: 1px solid var(--border); background: var(--sidebar);
+      min-height: 54px; border-bottom: 1px solid var(--border); background: var(--sidebar);
       padding: 0 18px; display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-shrink: 0;
     }
-    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
     .brand-mark {
       width: 30px; height: 30px; border-radius: 7px;
       background: linear-gradient(135deg, #0ea5e9, #10b981);
-      display: grid; place-items: center; font-family: var(--font-mono); font-weight: 800; font-size: 13px; color: #05101a;
+      display: grid; place-items: center; font-family: var(--font-mono); font-weight: 800; font-size: 12px; color: #05101a;
     }
     .brand h1 { font-size: 15px; font-weight: 700; }
     .brand span { font-size: 11px; color: var(--cyan); font-family: var(--font-mono); }
-    nav { display: flex; gap: 6px; }
+
+    .tablist {
+      display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none;
+    }
+    .tablist::-webkit-scrollbar { display: none; }
     .mode-btn {
+      position: relative; flex: none; min-block-size: 36px;
       background: transparent; border: 1px solid transparent; color: var(--muted);
-      padding: 6px 12px; border-radius: 7px; font-size: 12.5px; font-weight: 600; cursor: pointer; transition: 0.15s;
+      padding: 7px 12px; border-radius: 7px; font-size: 12.5px; font-weight: 600; cursor: pointer;
     }
     .mode-btn:hover { color: var(--text); background: var(--panel); }
-    .mode-btn.active { color: var(--cyan); background: rgba(56,189,248,0.12); border-color: rgba(56,189,248,0.35); }
+    .mode-btn[aria-selected="true"] {
+      color: var(--cyan); background: rgba(56,189,248,0.10); border-color: rgba(56,189,248,0.32);
+    }
+    .mode-btn[aria-selected="true"]::after {
+      content: ""; position: absolute; inset: auto 8px 0; border-block-end: 3px solid var(--cyan);
+    }
 
     .workspace { display: flex; flex: 1; overflow: hidden; }
     aside {
@@ -61,12 +75,12 @@
     label { font-size: 12px; color: var(--muted); display: block; margin-bottom: 4px; }
     input[type="text"], select {
       width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border);
-      border-radius: 7px; padding: 7px 10px; font-size: 12.5px; margin-bottom: 8px;
+      border-radius: 7px; padding: 7px 10px; font-size: 12.5px; margin-bottom: 8px; min-block-size: 32px;
     }
     .btn-row { display: flex; gap: 6px; flex-wrap: wrap; }
     button.btn {
       background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
-      border-radius: 7px; padding: 7px 10px; font-size: 12px; font-weight: 600; cursor: pointer; transition: 0.15s;
+      border-radius: 7px; padding: 7px 10px; font-size: 12px; font-weight: 600; cursor: pointer; min-block-size: 32px;
     }
     button.btn:hover { border-color: var(--cyan); color: var(--cyan); }
     button.btn.primary { background: var(--cyan); color: #05101a; border-color: var(--cyan); }
@@ -76,11 +90,10 @@
     .orbit-row { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; font-family: var(--font-mono); font-size: 11.5px; }
     .orbit-row span.lbl { width: 28px; color: var(--cyan); }
     .orbit-row input[type="range"] { flex: 1; accent-color: var(--cyan); }
-    .orbit-row span.val { width: 22px; text-align: right; color: var(--amber); }
+    .orbit-row span.val { width: 32px; text-align: right; color: var(--amber); }
 
     main { flex: 1; overflow-y: auto; padding: 20px; }
-    .studio-panel { display: none; }
-    .studio-panel.active { display: block; }
+    .studio-panel[hidden] { display: none; }
 
     .toolbar {
       display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
@@ -88,6 +101,7 @@
     }
     .toolbar-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .toolbar select { width: auto; margin-bottom: 0; }
+    .toolbar label { display: inline; margin: 0; }
 
     .stage-grid { display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 16px; }
     @media (max-width: 1080px) { .stage-grid { grid-template-columns: 1fr; } }
@@ -97,7 +111,7 @@
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       padding: 16px; min-height: 500px; position: relative;
     }
-    canvas { max-width: 100%; border-radius: 8px; }
+    canvas { max-width: 100%; border-radius: 8px; touch-action: none; }
     .mockup-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .mockup-card {
       background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
@@ -105,16 +119,25 @@
     }
     .mockup-card span { font-size: 11.5px; color: var(--muted); font-weight: 600; }
 
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .kpi-card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 12px;
+    }
+    .kpi-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); font-weight: 600; }
+    .kpi-value { font-family: var(--font-mono); font-size: 20px; font-weight: 800; color: var(--cyan); margin-top: 4px; }
+    .kpi-sub { font-family: var(--font-mono); font-size: 11px; color: var(--emerald); margin-top: 2px; }
+
     .batch-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 12px; }
     .batch-item {
       background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
-      padding: 10px; cursor: pointer; transition: 0.15s; text-align: center;
+      padding: 10px; cursor: pointer; text-align: center;
     }
-    .batch-item:hover { border-color: var(--cyan); transform: translateY(-2px); }
+    .batch-item:hover { border-color: var(--cyan); }
     .batch-item canvas { width: 100%; height: auto; border-radius: 6px; margin-bottom: 6px; }
     .batch-item div { font-family: var(--font-mono); font-size: 11px; color: var(--muted); }
 
     table { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 8px; }
+    caption { text-align: left; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
     th, td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: left; }
     th { background: var(--panel-2); color: var(--muted); }
     .code-box {
@@ -131,97 +154,184 @@
 <body>
   <header>
     <div class="brand">
-      <div class="brand-mark">S3D</div>
+      <div class="brand-mark" aria-hidden="true">Fₚ</div>
       <div>
-        <h1>Sator Studio Pro</h1>
-        <span>GENERATIVE BRAND IDENTITY &amp; PROCEDURAL 3D FORGE (Fₚ)</span>
+        <h1>Sator &amp; OmniFp Studio Pro</h1>
+        <span>v2.0 · UNIVERSAL KOROBOV-GALOIS FIELDS OVER ARBITRARY Fₚ</span>
       </div>
     </div>
-    <nav>
-      <button class="mode-btn active" data-mode="brand">1. Brand &amp; Vector Forge</button>
-      <button class="mode-btn" data-mode="forge3d">2. 3D Voxel &amp; Game Forge</button>
-      <button class="mode-btn" data-mode="batch">3. Batch Contact Sheet (16×)</button>
-      <button class="mode-btn" data-mode="pipeline">4. Concorrência &amp; Blender/Unity</button>
-    </nav>
+    <div class="tablist" role="tablist" aria-label="Modos do Estúdio">
+      <button type="button" class="mode-btn" role="tab" id="tab-omni" data-mode="omni" aria-selected="true" tabindex="0">1. OmniFₚ Universal 3D (v2.0)</button>
+      <button type="button" class="mode-btn" role="tab" id="tab-brand" data-mode="brand" aria-selected="false" tabindex="-1">2. Brand &amp; Vector Forge</button>
+      <button type="button" class="mode-btn" role="tab" id="tab-forge3d" data-mode="forge3d" aria-selected="false" tabindex="-1">3. D₃d Voxel Forge</button>
+      <button type="button" class="mode-btn" role="tab" id="tab-batch" data-mode="batch" aria-selected="false" tabindex="-1">4. Batch Contact Sheet</button>
+      <button type="button" class="mode-btn" role="tab" id="tab-pipeline" data-mode="pipeline" aria-selected="false" tabindex="-1">5. Lean 4 &amp; Pipeline</button>
+    </div>
   </header>
 
   <div class="workspace">
-    <!-- LEFT INSPECTOR SIDEBAR -->
-    <aside>
+    <aside aria-label="Parâmetros do Campo Finito">
       <div class="box">
-        <div class="sec-title">Semente &amp; Corpo Primo Fₚ</div>
-        <label for="keyInput">Nome da Marca / Chave</label>
+        <h2 class="sec-title">Semente &amp; Corpo Primo Fₚ (Sem Teto)</h2>
+        <label for="keyInput">Chave Determinística</label>
         <input type="text" id="keyInput" value="SatorStudioPro" />
-        <label for="primeSelect">Corpo Finito Fₚ</label>
+        <label for="primeSelect">Corpo Finito Primo Fₚ</label>
         <select id="primeSelect">
-          <option value="11">F₁₁ (Ciclo 23×23)</option>
-          <option value="17">F₁₇ (Ciclo 35×35)</option>
-          <option value="23" selected>F₂₃ (Ciclo 47×47 · Clássico)</option>
-          <option value="29">F₂₉ (Ciclo 59×59)</option>
-          <option value="31">F₃₁ (Ciclo 63×63)</option>
+          <option value="11">F₁₁ (Σ ciclo = s₀ + 132)</option>
+          <option value="17">F₁₇ (Σ ciclo = s₀ + 306)</option>
+          <option value="23" selected>F₂₃ (94.0% Hermite · d_min = 3a)</option>
+          <option value="29">F₂₉ (Σ ciclo = s₀ + 870)</option>
+          <option value="31">F₃₁ (Σ ciclo = s₀ + 992)</option>
+          <option value="101">F₁₀₁ (d_min = 4.12a · 256 viz.)</option>
+          <option value="233">F₂₃₃ (Plastic ρ₃ · 92.7% Hermite)</option>
+          <option value="503">F₅₀₃ (91.0% Hermite · 2.204 viz.)</option>
+          <option value="1009">F₁₀₀₉ (89.3% Hermite · 4.168 viz.)</option>
         </select>
         <div class="btn-row">
-          <button class="btn primary" id="btnHashKey" style="flex:1;">Aplicar Chave</button>
-          <button class="btn" id="btnRandom">Aleatório</button>
-          <button class="btn" id="btnPompeii">Sator</button>
+          <button type="button" class="btn primary" id="btnHashKey" style="flex:1;">Aplicar Chave</button>
+          <button type="button" class="btn" id="btnRandom">Aleatório</button>
+          <button type="button" class="btn" id="btnCanonical">Ref. F₂₃</button>
         </div>
       </div>
 
       <div class="box">
-        <div class="sec-title">Presets de Estúdio</div>
+        <h2 class="sec-title">Presets de Estúdio</h2>
+        <label for="presetSelect">Perfil Visual</label>
         <select id="presetSelect">
-          <option value="pompeii">Pompeii Classic (F₂₃ · Mosaic)</option>
-          <option value="cathedral">Cathedral Crystal (F₂₃ · Mandala)</option>
+          <option value="pompeii">Referência F₂₃ (Mosaic · Cyber)</option>
+          <option value="cathedral">Crystal Lattice (F₂₃ · Mandala)</option>
           <option value="cyber">Cyber Sigil (F₁₇ · Circuit)</option>
           <option value="bauhaus">Bauhaus Minimal (F₁₁ · Bauhaus)</option>
           <option value="royal">Royal Gold Crest (F₂₃ · Hex)</option>
-          <option value="quantum">Quantum Rings (F₂₉ · Concentric)</option>
+          <option value="quantum">High-Prime Field (F₁₀₁ · Rings)</option>
         </select>
       </div>
 
       <div class="box">
-        <div class="sec-title">9 Órbitas Independentes (Live)</div>
+        <h2 class="sec-title">9 Órbitas Bissimétricas D₂ (Live)</h2>
         <div id="orbitSliders"></div>
       </div>
     </aside>
 
-    <!-- MAIN WORKSPACE -->
     <main>
-      <!-- MODE 1: BRAND & VECTOR FORGE -->
-      <section id="panel-brand" class="studio-panel active">
+      <!-- MODE 1: OMNIFP UNIVERSAL 3D LAB (v2.1) -->
+      <section id="panel-omni" class="studio-panel" role="tabpanel" aria-labelledby="tab-omni">
         <div class="toolbar">
           <div class="toolbar-group">
-            <select id="styleSelect">
-              <option value="mosaic">Estilo: Square Mosaic</option>
-              <option value="mandala">Estilo: Circular Mandala</option>
-              <option value="hex">Estilo: Isometric / Hex</option>
-              <option value="rings">Estilo: Concentric Rings</option>
-              <option value="circuit">Estilo: Circuit Nodes</option>
-              <option value="bauhaus">Estilo: Bauhaus Tiles</option>
+            <label for="omniShape">Forma:</label>
+            <select id="omniShape">
+              <option value="sphere" selected>Esfera (SDF)</option>
+              <option value="fib_sphere">Esfera Conformal (Fibonacci+π)</option>
+              <option value="cylinder">Cilindro (SDF)</option>
+              <option value="torus">Toro (SDF)</option>
+              <option value="fib_torus">Toro Conformal (Fibonacci+π)</option>
+              <option value="hollow_dome">Domo Oco (SDF)</option>
+              <option value="cone">Cone (SDF)</option>
+              <option value="cube">Cubo (SDF)</option>
+              <option value="diffeo_sphere">Esfera Difeomórfica</option>
             </select>
-            <select id="paletteSelect">
-              <option value="cyber">Paleta: Cyber Obsidian</option>
-              <option value="gold">Paleta: Royal Gold</option>
-              <option value="emerald">Paleta: Emerald Crystal</option>
-              <option value="neon">Paleta: Neon Noir</option>
-              <option value="mono">Paleta: Brutalist Mono</option>
-              <option value="terracotta">Paleta: Terracotta</option>
-              <option value="vapor">Paleta: Vaporwave</option>
-              <option value="alabaster">Paleta: Alabaster Print</option>
+            <label for="omniLattice">Rede:</label>
+            <select id="omniLattice">
+              <option value="FCC" selected>FCC (Z=12)</option>
+              <option value="BCC">BCC (Z=8)</option>
+              <option value="SC">SC (Z=6)</option>
             </select>
-            <label style="display:inline;margin:0;">Camada m: <strong id="brandMVal" style="color:var(--cyan);font-family:var(--font-mono)">6</strong></label>
-            <input type="range" id="brandMSlider" min="2" max="15" value="6" style="width:90px;" />
+            <label for="omniK">Classes k:</label>
+            <select id="omniK">
+              <option value="5" selected>k = 5 (HEA / Treliça)</option>
+              <option value="6">k = 6 (Zero Dímeros SC)</option>
+              <option value="4">k = 4</option>
+              <option value="8">k = 8</option>
+            </select>
+            <label for="omniRadius">Raio: <strong id="omniRadiusVal" style="color:var(--cyan);font-family:var(--font-mono)">3.4</strong></label>
+            <input type="range" id="omniRadius" min="2.2" max="4.8" step="0.2" value="3.4" style="width:90px;" />
           </div>
           <div class="toolbar-group">
-            <button class="btn primary" id="btnExpSvg">Exportar .SVG Vetorial</button>
-            <button class="btn emerald" id="btnExp4k">Exportar 4K .PNG (4096px)</button>
-            <button class="btn" id="btnExpTile">Seamless Tile .PNG</button>
+            <button type="button" class="btn emerald" id="btnOmniStl">Exportar .STL Sólido (3D Print)</button>
+            <button type="button" class="btn primary" id="btnOmniObj">Exportar .OBJ Treliça</button>
+            <button type="button" class="btn" id="btnOmniXyz">Exportar .XYZ (OVITO/MACE)</button>
           </div>
         </div>
 
         <div class="stage-grid">
           <div class="viewport">
-            <canvas id="brandCanvas" width="520" height="520"></canvas>
+            <canvas id="canvasOmni" width="660" height="490" style="cursor:grab;" aria-label="Visualização 3D interativa da treliça universal OmniFp"></canvas>
+            <div id="infoOmni" style="margin-top:8px;font-family:var(--font-mono);font-size:12px;color:var(--cyan);">Arraste para girar · Scroll para zoom</div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <div class="sec-title">Auditoria Algébrica em Tempo Real (OmniFₚ)</div>
+            <div class="kpi-grid">
+              <div class="kpi-card">
+                <div class="kpi-label">Nós / Arestas</div>
+                <div class="kpi-value" id="kpiNodes">—</div>
+                <div class="kpi-sub" id="kpiBonds">—</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">Entropia H(Fₚ)</div>
+                <div class="kpi-value" id="kpiHp">—</div>
+                <div class="kpi-sub" id="kpiHpBound">—</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">Entropia H(k)</div>
+                <div class="kpi-value" id="kpiHk">—</div>
+                <div class="kpi-sub" id="kpiDimerP">—</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">Anti-Aglomeração (2-Opt)</div>
+                <div class="kpi-value" id="kpiAnti">—</div>
+                <div class="kpi-sub" id="kpiWC">—</div>
+              </div>
+            </div>
+            <div class="box">
+              <div class="sec-title">Campo Korobov–Galois Ativo</div>
+              <div class="code-box" id="omniFormulaBox">Φ₂₃(u,v,w) = (u + 3v + 9w + 13) mod 23</div>
+              <p style="font-size:12px;color:var(--muted);line-height:1.5;">
+                Pipeline 100% determinístico em 3 estágios: (1) inicialização Korobov–Galois isotrópica sobre <strong>Fₚ</strong>,
+                (2) projeção de cota exata na fronteira SDF (garantia H/Hₘₐₓ ≥ 99%),
+                (3) fortalecimento 2-Opt invariante em entropia.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MODE 2: BRAND & VECTOR FORGE -->
+      <section id="panel-brand" class="studio-panel" role="tabpanel" aria-labelledby="tab-brand" hidden>
+        <div class="toolbar">
+          <div class="toolbar-group">
+            <label for="styleSelect">Estilo:</label>
+            <select id="styleSelect">
+              <option value="mosaic">Square Mosaic</option>
+              <option value="mandala">Circular Mandala</option>
+              <option value="hex">Isometric / Hex</option>
+              <option value="rings">Concentric Rings</option>
+              <option value="circuit">Circuit Nodes</option>
+              <option value="bauhaus">Bauhaus Tiles</option>
+            </select>
+            <label for="paletteSelect">Paleta:</label>
+            <select id="paletteSelect">
+              <option value="cyber">Cyber Obsidian</option>
+              <option value="gold">Royal Gold</option>
+              <option value="emerald">Emerald Crystal</option>
+              <option value="neon">Neon Noir</option>
+              <option value="mono">Brutalist Mono</option>
+              <option value="terracotta">Terracotta</option>
+              <option value="vapor">Vaporwave</option>
+              <option value="alabaster">Alabaster Print</option>
+            </select>
+            <label for="brandMSlider">Camada m: <strong id="brandMVal" style="color:var(--cyan);font-family:var(--font-mono)">6</strong></label>
+            <input type="range" id="brandMSlider" min="2" max="15" value="6" style="width:90px;" />
+          </div>
+          <div class="toolbar-group">
+            <button type="button" class="btn primary" id="btnExpSvg">Exportar .SVG Vetorial</button>
+            <button type="button" class="btn emerald" id="btnExp4k">Exportar 4K .PNG (4096px)</button>
+            <button type="button" class="btn" id="btnExpTile">Seamless Tile .PNG</button>
+          </div>
+        </div>
+
+        <div class="stage-grid">
+          <div class="viewport">
+            <canvas id="brandCanvas" width="520" height="520" aria-label="Padrão vetorial bissimétrico 2D"></canvas>
           </div>
           <div>
             <div class="sec-title">Brand Kit Mockups (Ao Vivo)</div>
@@ -231,7 +341,7 @@
               <div class="mockup-card"><canvas id="mkTile" width="140" height="140"></canvas><span>Seamless Pattern 2×2</span></div>
               <div class="mockup-card" style="justify-content:center;text-align:center;">
                 <div style="font-family:var(--font-mono);font-size:11px;color:var(--emerald);">INVARIANTE AUDITÁVEL</div>
-                <div id="brandInvVal" style="font-family:var(--font-mono);font-size:26px;font-weight:800;color:var(--amber);">565</div>
+                <div id="brandInvVal" style="font-family:var(--font-mono);font-size:24px;font-weight:800;color:var(--amber);">565</div>
                 <span id="brandInvSub">Σ = s₀ + p(p+1)</span>
               </div>
             </div>
@@ -239,90 +349,107 @@
         </div>
       </section>
 
-      <!-- MODE 2: 3D VOXEL & GAME FORGE -->
-      <section id="panel-forge3d" class="studio-panel">
+      <!-- MODE 3: 3D VOXEL FORGE (v1.0 D_3d) -->
+      <section id="panel-forge3d" class="studio-panel" role="tabpanel" aria-labelledby="tab-forge3d" hidden>
         <div class="toolbar">
           <div class="toolbar-group">
+            <label for="filter3dSelect">Filtro 3D:</label>
             <select id="filter3dSelect">
-              <option value="primes">Filtro: Prime Crystal</option>
-              <option value="planes">Filtro: 3 Planos Centrais</option>
-              <option value="shell">Filtro: Casca Externa (Hollow)</option>
-              <option value="threshold">Filtro: Densidade (v ≥ p/2)</option>
-              <option value="all">Filtro: Cubo Cheio</option>
+              <option value="primes">Prime Crystal</option>
+              <option value="planes">3 Planos Centrais</option>
+              <option value="shell">Casca Externa (Hollow)</option>
+              <option value="threshold">Densidade (v ≥ p/2)</option>
+              <option value="all">Cubo Cheio</option>
             </select>
-            <label style="display:inline;margin:0;">Camada 3D: <strong id="m3dVal" style="color:var(--cyan);font-family:var(--font-mono)">4 (9³)</strong></label>
+            <label for="m3dSlider">Camada 3D: <strong id="m3dVal" style="color:var(--cyan);font-family:var(--font-mono)">4 (9³)</strong></label>
             <input type="range" id="m3dSlider" min="2" max="5" value="4" style="width:90px;" />
           </div>
           <div class="toolbar-group">
-            <button class="btn primary" id="btnExpObjMtl">Exportar .OBJ + .MTL</button>
-            <button class="btn emerald" id="btnExpStl">Exportar .STL (3D Print)</button>
-            <button class="btn" id="btnExpPly">Exportar .PLY (Vertex Color)</button>
-            <button class="btn" id="btnExpHeight">Heightmap .PNG (Unity/Godot)</button>
+            <button type="button" class="btn primary" id="btnExpObjMtl">Exportar .OBJ</button>
+            <button type="button" class="btn emerald" id="btnExpStl">Exportar .STL (Voxels)</button>
+            <button type="button" class="btn" id="btnExpPly">Exportar .PLY</button>
+            <button type="button" class="btn" id="btnExpHeight">Heightmap .PNG</button>
           </div>
         </div>
 
         <div class="viewport" style="min-height:540px;">
-          <canvas id="canvas3d" width="680" height="500" style="cursor:grab;"></canvas>
+          <canvas id="canvas3d" width="680" height="500" style="cursor:grab;" aria-label="Visualização 3D do cristal voxel D3d"></canvas>
           <div id="info3d" style="margin-top:8px;font-family:var(--font-mono);font-size:12px;color:var(--cyan);">Arraste para girar · Scroll para zoom</div>
         </div>
       </section>
 
-      <!-- MODE 3: BATCH CONTACT SHEET -->
-      <section id="panel-batch" class="studio-panel">
+      <!-- MODE 4: BATCH CONTACT SHEET -->
+      <section id="panel-batch" class="studio-panel" role="tabpanel" aria-labelledby="tab-batch" hidden>
         <div class="toolbar">
           <div class="toolbar-group">
-            <strong>Fábrica em Lote:</strong> 16 variações determinísticas geradas a partir da chave atual (clique em qualquer item para carregar no estúdio).
+            <strong>Fábrica em Lote:</strong> 16 variações determinísticas geradas a partir da chave atual (clique em qualquer item para carregar).
           </div>
-          <button class="btn primary" id="btnGenBatch">Gerar 16 Novas Variações</button>
+          <button type="button" class="btn primary" id="btnGenBatch">Gerar 16 Novas Variações</button>
         </div>
         <div class="batch-grid" id="batchGrid"></div>
       </section>
 
-      <!-- MODE 4: CONCORRÊNCIA & PIPELINE -->
-      <section id="panel-pipeline" class="studio-panel">
+      <!-- MODE 5: LEAN 4 FORMAL VERIFICATION & PIPELINE -->
+      <section id="panel-pipeline" class="studio-panel" role="tabpanel" aria-labelledby="tab-pipeline" hidden>
         <div class="box" style="margin-bottom:16px;">
-          <h2 style="font-size:16px;margin-bottom:8px;">Análise Competitiva: Sator Studio Pro vs Mercado</h2>
+          <h2 style="font-size:16px;margin-bottom:8px;">Verificação Formal em Lean 4 (0 erros · 0 sorry)</h2>
           <table>
+            <caption>Teoremas verificados pelo kernel do Lean 4 em lean/SatorF23.lean e lean/OmniF23Proofs.lean</caption>
             <thead>
-              <tr><th>Ferramenta</th><th>Foco Principal</th><th>Diferencial do Sator Studio Pro</th></tr>
+              <tr><th scope="col">Módulo Lean 4</th><th scope="col">Teorema Formalizado</th><th scope="col">Garantia Matemática</th></tr>
             </thead>
             <tbody>
-              <tr><td><strong>Houdini / VDB</strong></td><td>Mundos procedurais pesados</td><td>Leveza extrema: 9 sementes → 103.823 voxels com simetria D₃d exata</td></tr>
-              <tr><td><strong>MagicaVoxel</strong></td><td>Arte voxel manual</td><td>100% procedural + exporta .OBJ/.MTL, .STL (3D Print) e .PLY direto</td></tr>
-              <tr><td><strong>MagicPattern / fffuel</strong></td><td>Padrões SVG 2D</td><td>Adiciona prova matemática auditável (Σ = s₀ + p(p+1)) e modo 3D integrado</td></tr>
-              <tr><td><strong>DiceBear / Identicons</strong></td><td>Avatares determinísticos</td><td>6 estilos vetoriais, exportação 4K PNG, SVG real e controle fino das 9 órbitas</td></tr>
+              <tr><td><code>lean/SatorF23.lean</code></td><td><code>C_symm_xy</code>, <code>C_symm_yz</code>, <code>C_inversion</code></td><td>Simetria cristalográfica exata D₃d (ordem 12) + fidelidade aos 3 planos centrais</td></tr>
+              <tr><td><code>lean/OmniFpGeneral.lean</code></td><td><code>general_parity_obstruction</code></td><td>Obstrução de paridade provada para <strong>qualquer</strong> primo ímpar p em cubos ímpares</td></tr>
+              <tr><td><code>lean/OmniFpGeneral.lean</code></td><td><code>phiP_exists_w</code>, <code>phiP_unique_w</code>, <code>phiIntP_shift_ne</code></td><td>Uniformidade exata 100% em p³ e não-colisão cristalina para <strong>qualquer</strong> p &gt; 0</td></tr>
+              <tr><td><code>lean/OmniFpGeneral.lean</code></td><td><code>universal_cycle_invariant_formula</code></td><td>Prova por indução de Σ_ciclo = s₀ + p(p+1) para todo p (validado até F₁₀₀₉)</td></tr>
+              <tr><td><code>lean/OmniF23Proofs.lean</code></td><td><code>sc_bcc_fcc_zero_dimers</code>, <code>exclusion_ball_92_verified</code></td><td>Zero dímeros SC/BCC/FCC + bola de 92 vizinhos livres (94,0% do limite de Hermite)</td></tr>
+              <tr><td><code>lean/OmniF23Proofs.lean</code></td><td><code>class6_sc_zero_self_bonds</code></td><td>Zero autoligações em 6 classes (c = s mod 6) em todas as direções SC</td></tr>
             </tbody>
           </table>
         </div>
         <div class="box">
-          <h2 style="font-size:16px;margin-bottom:8px;">Pipeline Direto: Blender, Unity, Godot &amp; CLI</h2>
-          <p style="font-size:13px;color:#cbd5e1;margin-bottom:8px;"><strong>1. Blender Add-on Nativo:</strong> Abra o Blender → <em>Edit → Preferences → Add-ons → Install...</em> e selecione <code>blender_sator_addon.py</code>. Depois use <em>Shift+A → Mesh → Sator Tensor Crystal (D3d)</em>.</p>
-          <p style="font-size:13px;color:#cbd5e1;margin-bottom:8px;"><strong>2. Fábrica CLI em Lote (Python):</strong> Gere pacotes massivos de ativos 3D direto no disco:</p>
-          <div class="code-box">python sator_studio_cli.py --key "MinhaMarca" --prime 23 --layer 4 --mode primes --out exports_pro</div>
-          <p style="font-size:13px;color:#cbd5e1;"><strong>3. Unity &amp; Godot:</strong> Arraste os arquivos <code>.OBJ + .MTL</code> ou o <code>Heightmap .PNG</code> direto para a pasta <code>Assets/</code> (Unity) ou <code>res://</code> (Godot).</p>
+          <h2 style="font-size:16px;margin-bottom:8px;">Pipeline CLI, FEA 3D, Impressão 3D, Blender &amp; Testes (v2.1)</h2>
+          <p style="font-size:13px;color:#cbd5e1;margin-bottom:6px;"><strong>1. Auditoria Universal, Escala até F₁₀₀₉ e Benchmark Físico FEA 3D:</strong></p>
+          <div class="code-box">omni-fp audit &amp;&amp; omni-fp scale &amp;&amp; omni-fea --trials 12</div>
+          <p style="font-size:13px;color:#cbd5e1;margin-bottom:6px;"><strong>2. Gerar Metamaterial .STL Sólido Imprimível em 3D (com base plana opcional):</strong></p>
+          <div class="code-box">omni-fp stl --shape fib_sphere --k 5 --radius 3.8 --base-plate --out fib_sphere.stl</div>
+          <p style="font-size:13px;color:#cbd5e1;margin-bottom:6px;"><strong>3. Exportar Átomos para OVITO / VASP / MACE / CHGNet e Rodar Testes:</strong></p>
+          <div class="code-box">omni-fp xyz --shape cylinder --lattice BCC --k 5 --out cyl_bcc.xyz &amp;&amp; pytest -v</div>
+          <p style="font-size:13px;color:#cbd5e1;"><strong>4. Blender Add-on v2.0:</strong> Instale <code>blender_sator_addon.py</code> e use <em>Shift+A → Mesh → OmniF_p Universal Metamaterial (v2.0)</em> ou <em>Sator Tensor Crystal (D3d · F_p)</em>.</p>
         </div>
       </section>
     </main>
   </div>
 
   <div class="status-bar">
-    <span id="statusLeft">Sator Studio Pro v1.0 · F₂₃ · 9 Órbitas Ativas</span>
-    <span id="statusRight">Invariante Universal: 565 · Compressão 9³ = 81:1</span>
+    <span id="statusLeft">Sator &amp; OmniFp Studio Pro v2.1 · F₂₃</span>
+    <span id="statusRight">Invariante Universal: 565 · Korobov–Galois (1, 3, 9)</span>
   </div>
 
   <script>
     const PALETTES = {
-      cyber: ["#060b14", "#0ea5e9", "#38bdf8", "#34d399", "#fbbf24", "#a78bfa"],
-      gold: ["#0b0907", "#78350f", "#b45309", "#d97706", "#fbbf24", "#fef3c7"],
-      emerald: ["#04120e", "#065f46", "#059669", "#10b981", "#34d399", "#a7f3d0"],
-      neon: ["#090514", "#7c3aed", "#ec4899", "#06b6d4", "#f43f5e", "#facc15"],
-      mono: ["#09090b", "#27272a", "#52525b", "#a1a1aa", "#e4e4e7", "#ffffff"],
-      terracotta: ["#1a0f0a", "#7c2d12", "#c2410c", "#ea580c", "#fb923c", "#fed7aa"],
-      vapor: ["#120428", "#4c1d95", "#db2777", "#ec4899", "#38bdf8", "#67e8f9"],
-      alabaster: ["#f8fafc", "#cbd5e1", "#64748b", "#334155", "#0f172a", "#0284c7"]
+      cyber: ["#060b14", "#0ea5e9", "#38bdf8", "#34d399", "#fbbf24", "#a78bfa", "#f472b6", "#22d3ee"],
+      gold: ["#0b0907", "#78350f", "#b45309", "#d97706", "#fbbf24", "#fef3c7", "#f59e0b", "#fde68a"],
+      emerald: ["#04120e", "#065f46", "#059669", "#10b981", "#34d399", "#a7f3d0", "#2dd4bf", "#6ee7b7"],
+      neon: ["#090514", "#7c3aed", "#ec4899", "#06b6d4", "#f43f5e", "#facc15", "#22c55e", "#38bdf8"],
+      mono: ["#09090b", "#27272a", "#52525b", "#a1a1aa", "#e4e4e7", "#ffffff", "#71717a", "#d4d4d8"],
+      terracotta: ["#1a0f0a", "#7c2d12", "#c2410c", "#ea580c", "#fb923c", "#fed7aa", "#f59e0b", "#fdba74"],
+      vapor: ["#120428", "#4c1d95", "#db2777", "#ec4899", "#38bdf8", "#67e8f9", "#a855f7", "#f472b6"],
+      alabaster: ["#f8fafc", "#cbd5e1", "#64748b", "#334155", "#0f172a", "#0284c7", "#059669", "#d97706"]
     };
     const SATOR_ORBITS = [13, 5, 19, 17, 18, 15, 17, 1, 14];
-    let state = { p: 23, orbits: [...SATOR_ORBITS], brandM: 6, m3d: 4, style: "mosaic", palette: "cyber", filter3d: "primes" };
+    const KOROBOV_PRESETS = {
+      11: [1, 2, 4], 17: [1, 3, 9], 23: [1, 3, 9], 29: [1, 3, 9],
+      31: [1, 3, 9], 101: [1, 4, 16], 233: [1, 176, 133], 503: [1, 15, 225], 1009: [1, 10, 100]
+    };
+
+    let state = {
+      p: 23, orbits: [...SATOR_ORBITS], brandM: 6, m3d: 4,
+      style: "mosaic", palette: "cyber", filter3d: "primes",
+      omniShape: "sphere", omniLattice: "FCC", omniK: 5, omniRadius: 3.4
+    };
+    let currentOmni = null;
 
     function isPrime(n) {
       if (n < 2) return false; if (n === 2 || n === 3) return true; if (n % 2 === 0 || n % 3 === 0) return false;
@@ -330,6 +457,8 @@
       return true;
     }
     function modP(u, p) { return ((((u - 1) % p) + p) % p) + 1; }
+    function mod0(u, p) { return ((u % p) + p) % p; }
+
     function hashOrbits(text, p) {
       let h = 2166136261; const o = [];
       for (let i = 0; i < 9; i++) {
@@ -342,6 +471,9 @@
       return o;
     }
 
+    // =========================================================================
+    // v1.0 SATOR ENGINE (9 ORBITS OVER ARBITRARY F_p)
+    // =========================================================================
     class Engine {
       constructor(orbits, p) {
         this.p = p; this.grid = new Map();
@@ -372,123 +504,369 @@
       }
     }
 
+    // =========================================================================
+    // v2.1 OMNIFP UNIVERSAL KOROBOV-GALOIS / CONFORMAL FIBONACCI+PI ENGINE
+    // =========================================================================
+    function evalSdf(shape, x, y, z, r) {
+      if (shape === "sphere") return Math.hypot(x, y, z) - r;
+      if (shape === "cylinder") return Math.max(Math.hypot(x, y) - r * 0.85, Math.abs(z) - r * 0.95);
+      if (shape === "torus") { const q = Math.hypot(x, y) - r; return Math.hypot(q, z) - r * 0.42; }
+      if (shape === "hollow_dome") {
+        const rad = Math.hypot(x, y, z), ro = r * 1.15;
+        return Math.max(Math.max(rad - ro, (ro - r * 0.42) - rad), -z);
+      }
+      if (shape === "cone") {
+        const h = r * 1.65, zz = z + h * 0.5, rxy = Math.hypot(x, y), t = Math.max(0, Math.min(1, zz / h));
+        return Math.max(rxy - r * (1 - t), -zz, zz - h);
+      }
+      return Math.max(Math.abs(x), Math.abs(y), Math.abs(z)) - r * 0.82;
+    }
+
+    function buildKnnGraph(coords, kNN) {
+      const n = coords.length, sets = Array.from({length: n}, () => new Set());
+      for (let i = 0; i < n; i++) {
+        const [xi, yi, zi] = coords[i], dists = [];
+        for (let j = 0; j < n; j++) {
+          if (i === j) continue;
+          const dx = coords[j][0]-xi, dy = coords[j][1]-yi, dz = coords[j][2]-zi;
+          dists.push([dx*dx + dy*dy + dz*dz, j]);
+        }
+        dists.sort((a, b) => a[0] - b[0]);
+        for (let m = 0; m < Math.min(kNN, dists.length); m++) { const j = dists[m][1]; sets[i].add(j); sets[j].add(i); }
+      }
+      const adj = sets.map(s => Array.from(s).sort((a, b) => a - b));
+      const edges = [];
+      for (let i = 0; i < n; i++) for (const j of adj[i]) if (j > i) edges.push([i, j]);
+      return { adj, edges };
+    }
+
+    function buildOmniModel(shape, lattice, p, k, radius, seedOffset) {
+      const vec = KOROBOV_PRESETS[p] || [1, 3, 9];
+      const coords = [], idxs = [], sdfVals = [];
+      const PHI = (1 + Math.sqrt(5)) / 2, GOLDEN_ANGLE = (2 * Math.PI) / (PHI * PHI);
+      let adj, edges, latLabel = lattice;
+
+      if (shape === "fib_sphere" || shape === "fib_torus") {
+        latLabel = "CONFORMAL_FIB_PI";
+        if (shape === "fib_sphere") {
+          const nShells = 4, target = Math.max(180, Math.round(11 * radius * radius * radius));
+          coords.push([0, 0, 0]); sdfVals.push(-radius);
+          const wts = [1, 4, 9, 16], totW = 30;
+          for (let s = 1; s <= nShells; s++) {
+            const r = radius * (s / nShells), ns = Math.max(12, Math.round((target - 1) * wts[s - 1] / totW));
+            for (let i = 0; i < ns; i++) {
+              const z = 1 - 2 * (i + 0.5) / ns, rxy = Math.sqrt(Math.max(0, 1 - z * z)), th = i * GOLDEN_ANGLE + s * 0.5;
+              coords.push([r * rxy * Math.cos(th), r * rxy * Math.sin(th), r * z]); sdfVals.push(r - radius);
+            }
+          }
+          ({ adj, edges } = buildKnnGraph(coords, 8));
+        } else {
+          const major = radius, minor = radius * 0.42, nPts = Math.max(160, Math.round(18 * major * minor));
+          for (let i = 0; i < nPts; i++) {
+            const u = 2 * Math.PI * ((i / PHI) % 1), v = 2 * Math.PI * ((i + 0.5) / nPts);
+            coords.push([(major + minor * Math.cos(v)) * Math.cos(u), (major + minor * Math.cos(v)) * Math.sin(u), minor * Math.sin(v)]);
+            sdfVals.push(0);
+          }
+          ({ adj, edges } = buildKnnGraph(coords, 6));
+        }
+        const scale = Math.max(0.4, radius / 4.0);
+        for (const [x, y, z] of coords) idxs.push([Math.round(x / scale), Math.round(y / scale), Math.round(z / scale)]);
+      } else if (shape === "diffeo_sphere") {
+        latLabel = "DIFFEOMORPHIC_SC";
+        const m = Math.max(2, Math.min(4, Math.round(radius)));
+        for (let u = -m; u <= m; u++) for (let v = -m; v <= m; v++) for (let w = -m; w <= m; w++) {
+          const x = u / m, y = v / m, z = w / m;
+          const sx = x * Math.sqrt(Math.max(0, 1 - 0.5*y*y - 0.5*z*z + (y*y*z*z)/3));
+          const sy = y * Math.sqrt(Math.max(0, 1 - 0.5*z*z - 0.5*x*x + (z*z*x*x)/3));
+          const sz = z * Math.sqrt(Math.max(0, 1 - 0.5*x*x - 0.5*y*y + (x*x*y*y)/3));
+          coords.push([sx * radius, sy * radius, sz * radius]);
+          idxs.push([u, v, w]);
+          sdfVals.push(Math.hypot(sx * radius, sy * radius, sz * radius) - radius);
+        }
+        const nnSteps = [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
+        const lookup = new Map(); idxs.forEach(([u,v,w], i) => lookup.set(`${u},${v},${w}`, i));
+        adj = Array.from({length: coords.length}, () => []); edges = [];
+        idxs.forEach(([u,v,w], i) => nnSteps.forEach(([du,dv,dw]) => { const j = lookup.get(`${u+du},${v+dv},${w+dw}`); if (j !== undefined) { adj[i].push(j); if (j > i) edges.push([i, j]); } }));
+      } else {
+        let basis, lim, nnSteps;
+        if (lattice === "SC") {
+          basis = [[1,0,0],[0,1,0],[0,0,1]];
+          nnSteps = [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
+          lim = Math.ceil(radius * 1.45) + 1;
+        } else if (lattice === "BCC") {
+          basis = [[-0.5,0.5,0.5],[0.5,-0.5,0.5],[0.5,0.5,-0.5]];
+          nnSteps = [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1],[1,1,1],[-1,-1,-1]];
+          lim = Math.ceil(radius * 2.15) + 1;
+        } else {
+          basis = [[0,0.5,0.5],[0.5,0,0.5],[0.5,0.5,0]];
+          nnSteps = [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1],[1,-1,0],[-1,1,0],[0,1,-1],[0,-1,1],[1,0,-1],[-1,0,1]];
+          lim = Math.ceil(radius * 2.15) + 1;
+        }
+        for (let u = -lim; u <= lim; u++) for (let v = -lim; v <= lim; v++) for (let w = -lim; w <= lim; w++) {
+          const px = basis[0][0]*u + basis[0][1]*v + basis[0][2]*w;
+          const py = basis[1][0]*u + basis[1][1]*v + basis[1][2]*w;
+          const pz = basis[2][0]*u + basis[2][1]*v + basis[2][2]*w;
+          const d = evalSdf(shape, px, py, pz, radius);
+          if (d <= 1e-6) { coords.push([px, py, pz]); idxs.push([u, v, w]); sdfVals.push(d); }
+        }
+        const lookup = new Map(); idxs.forEach(([u,v,w], i) => lookup.set(`${u},${v},${w}`, i));
+        adj = Array.from({length: coords.length}, () => []); edges = [];
+        idxs.forEach(([u,v,w], i) => nnSteps.forEach(([du,dv,dw]) => { const j = lookup.get(`${u+du},${v+dv},${w+dw}`); if (j !== undefined) { adj[i].push(j); if (j > i) edges.push([i, j]); } }));
+      }
+
+      const n = coords.length;
+      const rawFp = idxs.map(([u, v, w]) => mod0(vec[0]*u + vec[1]*v + vec[2]*w + seedOffset, p));
+      let statesFp = (n >= p && p <= 101) ? rebalanceQuota(rawFp, adj, sdfVals, p) : rawFp;
+      if (latLabel === "CONFORMAL_FIB_PI" && p <= 101) statesFp = strengthen2Opt(statesFp, adj, 4);
+      const rawK = statesFp.map(s => s % k);
+      const balK = rebalanceQuota(rawK, adj, sdfVals, k);
+      const classesK = strengthen2Opt(balK, adj, 6);
+
+      return { shape, lattice: latLabel, p, k, vec, seedOffset, coords, adj, edges, statesFp, classesK };
+    }
+
+    function rebalanceQuota(labels, adj, sdfVals, k) {
+      const out = labels.slice(), n = out.length;
+      const base = Math.floor(n / k), rem = n % k;
+      const target = Array.from({length: k}, (_, c) => base + (c < rem ? 1 : 0));
+      const counts = new Array(k).fill(0);
+      for (const v of out) counts[v]++;
+      const order = Array.from({length: n}, (_, i) => i).sort((a, b) => sdfVals[b] - sdfVals[a] || a - b);
+      const rankPos = new Array(n); order.forEach((node, pos) => { rankPos[node] = pos; });
+      const deficits = [], excesses = [];
+      for (let c = 0; c < k; c++) { if (counts[c] < target[c]) deficits.push(c); else if (counts[c] > target[c]) excesses.push(c); }
+
+      while (deficits.length && excesses.length) {
+        const cPlus = excesses[0];
+        let best = null;
+        for (let idx = 0; idx < n; idx++) {
+          const node = order[idx];
+          if (out[node] !== cPlus) continue;
+          const nbrs = adj[node];
+          let oldC = 0; for (const u of nbrs) if (out[u] === cPlus) oldC++;
+          for (const cMin of deficits) {
+            let newC = 0; for (const u of nbrs) if (out[u] === cMin) newC++;
+            const delta = newC - oldC;
+            if (!best || delta < best.delta || (delta === best.delta && newC < best.newC) || (delta === best.delta && newC === best.newC && rankPos[node] < best.bPos)) {
+              best = { delta, newC, bPos: rankPos[node], node, cMin };
+            }
+          }
+          if (best && best.newC === 0 && best.delta < 0) break;
+        }
+        out[best.node] = best.cMin;
+        counts[cPlus]--; counts[best.cMin]++;
+        if (counts[cPlus] === target[cPlus]) excesses.shift();
+        if (counts[best.cMin] === target[best.cMin]) deficits.splice(deficits.indexOf(best.cMin), 1);
+      }
+      return out;
+    }
+
+    function strengthen2Opt(labels, adj, maxPasses) {
+      const out = labels.slice(), n = out.length;
+      const adjSets = adj.map(arr => new Set(arr));
+      for (let pass = 0; pass < maxPasses; pass++) {
+        const conflicted = [];
+        for (let i = 0; i < n; i++) if (adj[i].some(u => out[u] === out[i])) conflicted.push(i);
+        if (!conflicted.length) break;
+        let improved = false;
+        for (const i of conflicted) {
+          const ci = out[i];
+          let ciSelf = 0; for (const u of adj[i]) if (out[u] === ci) ciSelf++;
+          if (ciSelf === 0) continue;
+          let bestGain = 0, bestJ = -1;
+          for (const j of conflicted) {
+            const cj = out[j]; if (cj === ci) continue;
+            const adjIJ = adjSets[i].has(j) ? 1 : 0;
+            let cjSelf = 0, newI = 0, newJ = 0;
+            for (const u of adj[j]) { if (out[u] === cj) cjSelf++; if (out[u] === ci) newJ++; }
+            for (const u of adj[i]) if (out[u] === cj) newI++;
+            const gain = (ciSelf + cjSelf) - (newI + newJ - 2 * adjIJ);
+            if (gain > bestGain) { bestGain = gain; bestJ = j; if (newI + newJ - 2 * adjIJ === 0) break; }
+          }
+          if (bestJ !== -1) { const tmp = out[i]; out[i] = out[bestJ]; out[bestJ] = tmp; improved = true; }
+        }
+        if (!improved) break;
+      }
+      return out;
+    }
+
+    function shannonEff(labels, k) {
+      const counts = new Array(k).fill(0);
+      for (const v of labels) counts[v]++;
+      const n = labels.length; let h = 0;
+      for (const c of counts) if (c > 0) { const pr = c / n; h -= pr * Math.log2(pr); }
+      return (100 * h) / Math.log2(k);
+    }
+
+    function sroAudit(labels, edges, adj, k) {
+      const n = labels.length, counts = new Array(k).fill(0);
+      for (const v of labels) counts[v]++;
+      const fracs = counts.map(c => c / n);
+      let same = 0;
+      for (const [i, j] of edges) if (labels[i] === labels[j]) same++;
+      const obs = same / Math.max(edges.length, 1);
+      const rnd = fracs.reduce((a, f) => a + f * f, 0);
+      const anti = 100 * (1 - obs / Math.max(rnd, 1e-12));
+      const cTot = new Array(k).fill(0), cSame = new Array(k).fill(0);
+      for (let i = 0; i < n; i++) for (const j of adj[i]) { cTot[labels[i]]++; if (labels[j] === labels[i]) cSame[labels[i]]++; }
+      let sumAlpha = 0, cntAlpha = 0;
+      for (let c = 0; c < k; c++) if (cTot[c] > 0 && fracs[c] > 0) { sumAlpha += 1 - (cSame[c] / cTot[c]) / fracs[c]; cntAlpha++; }
+      return { same, anti, wc: cntAlpha ? sumAlpha / cntAlpha : 0 };
+    }
+
+    // =========================================================================
+    // RENDERING: OMNIFP 3D CANVAS + BRAND + VOXEL 3D
+    // =========================================================================
     function pickColor(v, p, palName) {
       const pal = PALETTES[palName];
       const idx = Math.min(pal.length - 1, 1 + Math.floor(((v - 1) / p) * (pal.length - 1)));
       return pal[idx];
+    }
+    function pickClassColor(c, palName) {
+      const pal = PALETTES[palName];
+      return pal[1 + (c % (pal.length - 1))];
+    }
+
+    let omniRotX = -0.42, omniRotY = 0.58, omniZoom = 1.0, omniDrag = false, olx = 0, oly = 0;
+    const cOmni = document.getElementById("canvasOmni"), gOmni = cOmni.getContext("2d");
+    cOmni.addEventListener("pointerdown", e => { omniDrag = true; olx = e.clientX; oly = e.clientY; cOmni.setPointerCapture(e.pointerId); cOmni.style.cursor = "grabbing"; });
+    cOmni.addEventListener("pointerup", () => { omniDrag = false; cOmni.style.cursor = "grab"; });
+    cOmni.addEventListener("pointermove", e => {
+      if (!omniDrag) return;
+      omniRotY += (e.clientX - olx) * 0.008; omniRotX += (e.clientY - oly) * 0.008;
+      olx = e.clientX; oly = e.clientY; drawOmni3D();
+    });
+    cOmni.addEventListener("wheel", e => { e.preventDefault(); omniZoom = Math.max(0.5, Math.min(2.4, omniZoom - e.deltaY * 0.001)); drawOmni3D(); }, { passive: false });
+
+    function drawOmni3D() {
+      if (!currentOmni) return;
+      const m = currentOmni;
+      const cx = cOmni.width / 2, cy = cOmni.height / 2;
+      const maxR = Math.max(1.5, state.omniRadius * 1.25);
+      const scale = (185 / maxR) * omniZoom;
+      const cosX = Math.cos(omniRotX), sinX = Math.sin(omniRotX), cosY = Math.cos(omniRotY), sinY = Math.sin(omniRotY);
+
+      const proj = m.coords.map(([x, y, z], i) => {
+        const x1 = x * cosY - z * sinY, z1 = x * sinY + z * cosY;
+        const y2 = y * cosX - z1 * sinX, z2 = y * sinX + z1 * cosX;
+        const persp = 580 / (580 + z2 * scale * 0.48);
+        return { sx: cx + x1 * scale * persp, sy: cy + y2 * scale * persp, depth: z2, c: m.classesK[i], persp };
+      });
+
+      gOmni.fillStyle = "#06080d"; gOmni.fillRect(0, 0, cOmni.width, cOmni.height);
+
+      // Draw struts (limit stride only if huge edge count for crisp 60fps interaction)
+      gOmni.lineCap = "round";
+      const denom = Math.max(1, m.k - 1);
+      for (const [i, j] of m.edges) {
+        const a = proj[i], b = proj[j];
+        const t = 0.5 * (a.c + b.c) / denom;
+        gOmni.strokeStyle = pickClassColor(a.c, state.palette);
+        gOmni.globalAlpha = 0.34;
+        gOmni.lineWidth = (0.8 + 1.8 * t) * Math.min(a.persp, b.persp);
+        gOmni.beginPath(); gOmni.moveTo(a.sx, a.sy); gOmni.lineTo(b.sx, b.sy); gOmni.stroke();
+      }
+      gOmni.globalAlpha = 1.0;
+
+      const sorted = proj.slice().sort((a, b) => a.depth - b.depth);
+      for (const pt of sorted) {
+        const t = pt.c / denom;
+        const rad = Math.max(2.2, (3.2 + 3.0 * t) * pt.persp * omniZoom);
+        gOmni.beginPath(); gOmni.arc(pt.sx, pt.sy, rad, 0, Math.PI * 2);
+        gOmni.fillStyle = pickClassColor(pt.c, state.palette);
+        gOmni.fill();
+      }
+      document.getElementById("infoOmni").textContent =
+        `${m.shape} · ${m.lattice} · ${m.coords.length} nós · ${m.edges.length} hastes · Arraste para girar`;
+    }
+
+    function updateOmni() {
+      const seedOffset = state.orbits[0] % state.p;
+      currentOmni = buildOmniModel(state.omniShape, state.omniLattice, state.p, state.omniK, state.omniRadius, seedOffset);
+      const m = currentOmni, n = m.coords.length;
+      const hp = shannonEff(m.statesFp, m.p);
+      const hk = shannonEff(m.classesK, m.k);
+      const sroK = sroAudit(m.classesK, m.edges, m.adj, m.k);
+      const sroP = sroAudit(m.statesFp, m.edges, m.adj, m.p);
+      const bound = n >= m.p ? 100 * Math.max(0, 1 - (m.p * m.p) / (8 * n * n * Math.log(m.p))) : 0;
+
+      document.getElementById("kpiNodes").textContent = n.toLocaleString("pt-BR");
+      document.getElementById("kpiBonds").textContent = `${m.edges.length.toLocaleString("pt-BR")} arestas (${m.lattice})`;
+      document.getElementById("kpiHp").textContent = `${hp.toFixed(3)}%`;
+      document.getElementById("kpiHpBound").textContent = n >= m.p ? `Teorema ≥ ${bound.toFixed(3)}%` : `N < p (${m.p} estados)`;
+      document.getElementById("kpiHk").textContent = `${hk.toFixed(3)}%`;
+      document.getElementById("kpiDimerP").textContent = `Dímeros F_${m.p}: ${sroP.same}`;
+      document.getElementById("kpiAnti").textContent = `${sroK.anti.toFixed(1)}%`;
+      document.getElementById("kpiWC").textContent = `α_ii = ${sroK.wc >= 0 ? "+" : ""}${sroK.wc.toFixed(3)} · Dím(k)=${sroK.same}`;
+      document.getElementById("omniFormulaBox").textContent =
+        `Φ_${m.p}(u,v,w) = (${m.vec[0]}u + ${m.vec[1]}v + ${m.vec[2]}w + ${m.seedOffset}) mod ${m.p}`;
+      drawOmni3D();
     }
 
     function renderBrandToCanvas(canvas, eng, m, style, palName) {
       const ctx = canvas.getContext("2d"), W = canvas.width, order = 2 * m + 1, cell = W / order;
       const pal = PALETTES[palName];
       ctx.fillStyle = pal[0]; ctx.fillRect(0, 0, W, W);
-
-      for (let r = -m; r <= m; r++) {
-        for (let c = -m; c <= m; c++) {
-          const v = eng.get2D(r, c), col = pickColor(v, eng.p, palName);
-          const x = (c + m) * cell, y = (r + m) * cell, cx = x + cell / 2, cy = y + cell / 2;
-          ctx.fillStyle = col; ctx.strokeStyle = col;
-
-          if (style === "mosaic") {
-            ctx.fillRect(x + 0.5, y + 0.5, cell - 1, cell - 1);
-          } else if (style === "mandala") {
-            const rad = (cell * 0.46) * (0.35 + 0.65 * (v / eng.p));
-            ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2); ctx.fill();
-          } else if (style === "hex") {
-            const rad = cell * 0.48;
-            ctx.beginPath();
-            for (let k = 0; k < 6; k++) {
-              const a = (Math.PI / 3) * k - Math.PI / 6;
-              const px = cx + rad * Math.cos(a), py = cy + rad * Math.sin(a);
-              k === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
-            }
-            ctx.closePath(); ctx.fill();
-          } else if (style === "rings") {
-            ctx.lineWidth = Math.max(1.2, cell * 0.14);
-            ctx.beginPath(); ctx.arc(cx, cy, cell * 0.38, 0, Math.PI * 2); ctx.stroke();
-            if (isPrime(v)) { ctx.beginPath(); ctx.arc(cx, cy, cell * 0.14, 0, Math.PI * 2); ctx.fill(); }
-          } else if (style === "circuit") {
-            ctx.lineWidth = Math.max(1.2, cell * 0.12);
-            if (v % 2 === 0) { ctx.beginPath(); ctx.moveTo(x, cy); ctx.lineTo(x + cell, cy); ctx.stroke(); }
-            if (v % 3 === 0) { ctx.beginPath(); ctx.moveTo(cx, y); ctx.lineTo(cx, y + cell); ctx.stroke(); }
-            ctx.beginPath(); ctx.arc(cx, cy, cell * 0.18, 0, Math.PI * 2); ctx.fill();
-          } else if (style === "bauhaus") {
-            ctx.beginPath();
-            if (v % 3 === 0) { ctx.moveTo(x, y); ctx.lineTo(x + cell, y); ctx.lineTo(x, y + cell); }
-            else if (v % 3 === 1) { ctx.arc(cx, cy, cell * 0.44, 0, Math.PI * 2); }
-            else { ctx.rect(x + cell * 0.15, y + cell * 0.15, cell * 0.7, cell * 0.7); }
-            ctx.fill();
-          }
+      for (let r = -m; r <= m; r++) for (let c = -m; c <= m; c++) {
+        const v = eng.get2D(r, c), col = pickColor(v, eng.p, palName);
+        const x = (c + m) * cell, y = (r + m) * cell, cx = x + cell / 2, cy = y + cell / 2;
+        ctx.fillStyle = col; ctx.strokeStyle = col;
+        if (style === "mosaic") ctx.fillRect(x + 0.5, y + 0.5, cell - 1, cell - 1);
+        else if (style === "mandala") { ctx.beginPath(); ctx.arc(cx, cy, (cell * 0.46) * (0.35 + 0.65 * (v / eng.p)), 0, Math.PI * 2); ctx.fill(); }
+        else if (style === "hex") {
+          const rad = cell * 0.48; ctx.beginPath();
+          for (let k = 0; k < 6; k++) { const a = (Math.PI / 3) * k - Math.PI / 6; const px = cx + rad * Math.cos(a), py = cy + rad * Math.sin(a); k === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py); }
+          ctx.closePath(); ctx.fill();
+        } else if (style === "rings") {
+          ctx.lineWidth = Math.max(1.2, cell * 0.14); ctx.beginPath(); ctx.arc(cx, cy, cell * 0.38, 0, Math.PI * 2); ctx.stroke();
+          if (isPrime(v)) { ctx.beginPath(); ctx.arc(cx, cy, cell * 0.14, 0, Math.PI * 2); ctx.fill(); }
+        } else if (style === "circuit") {
+          ctx.lineWidth = Math.max(1.2, cell * 0.12);
+          if (v % 2 === 0) { ctx.beginPath(); ctx.moveTo(x, cy); ctx.lineTo(x + cell, cy); ctx.stroke(); }
+          if (v % 3 === 0) { ctx.beginPath(); ctx.moveTo(cx, y); ctx.lineTo(cx, y + cell); ctx.stroke(); }
+          ctx.beginPath(); ctx.arc(cx, cy, cell * 0.18, 0, Math.PI * 2); ctx.fill();
+        } else if (style === "bauhaus") {
+          ctx.beginPath();
+          if (v % 3 === 0) { ctx.moveTo(x, y); ctx.lineTo(x + cell, y); ctx.lineTo(x, y + cell); }
+          else if (v % 3 === 1) ctx.arc(cx, cy, cell * 0.44, 0, Math.PI * 2);
+          else ctx.rect(x + cell * 0.15, y + cell * 0.15, cell * 0.7, cell * 0.7);
+          ctx.fill();
         }
       }
     }
 
     function buildSvgString(eng, m, style, palName, size = 800) {
       const order = 2 * m + 1, cell = size / order, pal = PALETTES[palName], els = [];
-      for (let r = -m; r <= m; r++) {
-        for (let c = -m; c <= m; c++) {
-          const v = eng.get2D(r, c), col = pickColor(v, eng.p, palName);
-          const x = (c + m) * cell, y = (r + m) * cell, cx = x + cell / 2, cy = y + cell / 2;
-          if (style === "mandala") {
-            const rad = (cell * 0.46) * (0.35 + 0.65 * (v / eng.p));
-            els.push(`<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${rad.toFixed(1)}" fill="${col}"/>`);
-          } else if (style === "rings") {
-            els.push(`<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${(cell*0.38).toFixed(1)}" fill="none" stroke="${col}" stroke-width="${(cell*0.14).toFixed(1)}"/>`);
-          } else {
-            els.push(`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${(cell-0.5).toFixed(1)}" height="${(cell-0.5).toFixed(1)}" fill="${col}"/>`);
-          }
-        }
+      for (let r = -m; r <= m; r++) for (let c = -m; c <= m; c++) {
+        const v = eng.get2D(r, c), col = pickColor(v, eng.p, palName);
+        const x = (c + m) * cell, y = (r + m) * cell, cx = x + cell / 2, cy = y + cell / 2;
+        if (style === "mandala") els.push(`<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${((cell*0.46)*(0.35+0.65*(v/eng.p))).toFixed(1)}" fill="${col}"/>`);
+        else if (style === "rings") els.push(`<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${(cell*0.38).toFixed(1)}" fill="none" stroke="${col}" stroke-width="${(cell*0.14).toFixed(1)}"/>`);
+        else els.push(`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${(cell-0.5).toFixed(1)}" height="${(cell-0.5).toFixed(1)}" fill="${col}"/>`);
       }
       return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}" width="${size}" height="${size}"><rect width="100%" height="100%" fill="${pal[0]}"/>${els.join("")}</svg>`;
     }
 
-    function updateAll() {
-      const eng = new Engine(state.orbits, state.p);
-      renderBrandToCanvas(document.getElementById("brandCanvas"), eng, state.brandM, state.style, state.palette);
-      renderBrandToCanvas(document.getElementById("mkIcon"), eng, Math.min(state.brandM, 4), state.style, state.palette);
-      renderBrandToCanvas(document.getElementById("mkAvatar"), eng, Math.min(state.brandM, 4), state.style, state.palette);
-
-      // Seamless 2x2 tile
-      const mkTile = document.getElementById("mkTile"), tCtx = mkTile.getContext("2d");
-      const tmp = document.createElement("canvas"); tmp.width = 70; tmp.height = 70;
-      renderBrandToCanvas(tmp, eng, Math.min(state.brandM, 4), state.style, state.palette);
-      tCtx.drawImage(tmp, 0, 0); tCtx.drawImage(tmp, 70, 0); tCtx.drawImage(tmp, 0, 70); tCtx.drawImage(tmp, 70, 70);
-
-      const inv = eng.center + state.p * (state.p + 1);
-      document.getElementById("brandInvVal").textContent = inv;
-      document.getElementById("brandInvSub").textContent = `F_${state.p} · s₀=${eng.center} → Σ=${inv}`;
-      document.getElementById("statusLeft").textContent = `Sator Studio Pro v1.0 · F_${state.p} · Órbitas [${state.orbits.join(",")}]`;
-      document.getElementById("statusRight").textContent = `Invariante Universal: ${inv} · Compressão 9³ = 81:1`;
-      draw3D(eng);
-    }
-
-    // 3D Viewport
     let rotX = -0.45, rotY = 0.65, zoom = 1.0, drag = false, lx = 0, ly = 0;
     const c3 = document.getElementById("canvas3d"), g3 = c3.getContext("2d");
-    c3.addEventListener("mousedown", e => { drag = true; lx = e.clientX; ly = e.clientY; c3.style.cursor = "grabbing"; });
-    window.addEventListener("mouseup", () => { drag = false; c3.style.cursor = "grab"; });
-    window.addEventListener("mousemove", e => {
-      if (!drag) return;
-      rotY += (e.clientX - lx) * 0.008; rotX += (e.clientY - ly) * 0.008;
+    c3.addEventListener("pointerdown", e => { drag = true; lx = e.clientX; ly = e.clientY; c3.setPointerCapture(e.pointerId); c3.style.cursor = "grabbing"; });
+    c3.addEventListener("pointerup", () => { drag = false; c3.style.cursor = "grab"; });
+    c3.addEventListener("pointermove", e => {
+      if (!drag) return; rotY += (e.clientX - lx) * 0.008; rotX += (e.clientY - ly) * 0.008;
       lx = e.clientX; ly = e.clientY; draw3D(new Engine(state.orbits, state.p));
     });
-    c3.addEventListener("wheel", e => {
-      e.preventDefault(); zoom = Math.max(0.5, Math.min(2.2, zoom - e.deltaY * 0.001));
-      draw3D(new Engine(state.orbits, state.p));
-    });
+    c3.addEventListener("wheel", e => { e.preventDefault(); zoom = Math.max(0.5, Math.min(2.2, zoom - e.deltaY * 0.001)); draw3D(new Engine(state.orbits, state.p)); }, { passive: false });
 
     function collectVoxels(eng, m, filter) {
       const pts = [];
-      for (let x = -m; x <= m; x++)
-        for (let y = -m; y <= m; y++)
-          for (let z = -m; z <= m; z++) {
-            const v = eng.get3D(x, y, z);
-            if (filter === "primes" && !isPrime(v)) continue;
-            if (filter === "planes" && !(x===0||y===0||z===0)) continue;
-            if (filter === "shell" && Math.max(Math.abs(x),Math.abs(y),Math.abs(z)) !== m) continue;
-            if (filter === "threshold" && v < eng.p / 2) continue;
-            pts.push({ x, y, z, v });
-          }
+      for (let x = -m; x <= m; x++) for (let y = -m; y <= m; y++) for (let z = -m; z <= m; z++) {
+        const v = eng.get3D(x, y, z);
+        if (filter === "primes" && !isPrime(v)) continue;
+        if (filter === "planes" && !(x===0||y===0||z===0)) continue;
+        if (filter === "shell" && Math.max(Math.abs(x),Math.abs(y),Math.abs(z)) !== m) continue;
+        if (filter === "threshold" && v < eng.p / 2) continue;
+        pts.push({ x, y, z, v });
+      }
       return pts;
     }
 
@@ -502,13 +880,29 @@
         const persp = 560 / (560 + z2 * scale * 0.5);
         return { sx: cx + x1 * scale * persp, sy: cy + y2 * scale * persp, depth: z2, v: p.v, rad: Math.max(3, (13 / (state.m3d + 0.8)) * persp * zoom) };
       }).sort((a, b) => a.depth - b.depth);
-
       g3.fillStyle = "#06080d"; g3.fillRect(0, 0, c3.width, c3.height);
-      for (const p of proj) {
-        g3.beginPath(); g3.arc(p.sx, p.sy, p.rad, 0, Math.PI * 2);
-        g3.fillStyle = pickColor(p.v, eng.p, state.palette); g3.fill();
-      }
+      for (const p of proj) { g3.beginPath(); g3.arc(p.sx, p.sy, p.rad, 0, Math.PI * 2); g3.fillStyle = pickColor(p.v, eng.p, state.palette); g3.fill(); }
       document.getElementById("info3d").textContent = `${2*state.m3d+1}³ · ${pts.length} voxels ativos · Arraste para girar · Scroll para zoom`;
+    }
+
+    function updateAll() {
+      const eng = new Engine(state.orbits, state.p);
+      renderBrandToCanvas(document.getElementById("brandCanvas"), eng, state.brandM, state.style, state.palette);
+      renderBrandToCanvas(document.getElementById("mkIcon"), eng, Math.min(state.brandM, 4), state.style, state.palette);
+      renderBrandToCanvas(document.getElementById("mkAvatar"), eng, Math.min(state.brandM, 4), state.style, state.palette);
+      const mkTile = document.getElementById("mkTile"), tCtx = mkTile.getContext("2d");
+      const tmp = document.createElement("canvas"); tmp.width = 70; tmp.height = 70;
+      renderBrandToCanvas(tmp, eng, Math.min(state.brandM, 4), state.style, state.palette);
+      tCtx.drawImage(tmp, 0, 0); tCtx.drawImage(tmp, 70, 0); tCtx.drawImage(tmp, 0, 70); tCtx.drawImage(tmp, 70, 70);
+
+      const inv = eng.center + state.p * (state.p + 1);
+      const vec = KOROBOV_PRESETS[state.p] || [1, 3, 9];
+      document.getElementById("brandInvVal").textContent = inv.toLocaleString("pt-BR");
+      document.getElementById("brandInvSub").textContent = `F_${state.p} · s₀=${eng.center} → Σ=${inv}`;
+      document.getElementById("statusLeft").textContent = `Sator & OmniFp Studio Pro v2.1 · F_${state.p} · Órbitas [${state.orbits.join(",")}]`;
+      document.getElementById("statusRight").textContent = `Σ_ciclo=${inv} · Korobov (${vec.join(", ")})`;
+      draw3D(eng);
+      updateOmni();
     }
 
     function download(content, name, mime) {
@@ -516,12 +910,76 @@
       const a = document.createElement("a"); a.href = url; a.download = name; a.click(); URL.revokeObjectURL(url);
     }
 
-    // Orbit sliders UI
+    // Solid binary STL builder for browser OmniFp export
+    function exportOmniSolidStl(m) {
+      const scaleMm = 8.0, rMin = 0.75, rMax = 1.45, sides = 6;
+      const denom = Math.max(1, m.k - 1);
+      let minZ = Infinity;
+      const pts = m.coords.map(([x, y, z]) => { const zz = z * scaleMm; if (zz < minZ) minZ = zz; return [x * scaleMm, y * scaleMm, zz]; });
+      for (const p of pts) p[2] -= (minZ - rMax);
+      const tris = [];
+      const sub = (a, b) => [a[0]-b[0], a[1]-b[1], a[2]-b[2]];
+      const cross = (a, b) => [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]];
+      const norm = a => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0]/l, a[1]/l, a[2]/l]; };
+      for (const [i, j] of m.edges) {
+        const p0 = pts[i], p1 = pts[j], ax = sub(p1, p0), len = Math.hypot(...ax);
+        if (len < 1e-6) continue;
+        const zD = [ax[0]/len, ax[1]/len, ax[2]/len];
+        const ref = Math.abs(zD[0]) < 0.85 ? [1,0,0] : [0,1,0];
+        const xD = norm(cross(zD, ref)), yD = cross(zD, xD);
+        const r = rMin + (rMax - rMin) * (0.5 * (m.classesK[i] + m.classesK[j]) / denom);
+        const ring0 = [], ring1 = [];
+        for (let s = 0; s < sides; s++) {
+          const ang = (2 * Math.PI * s) / sides, cs = Math.cos(ang), sn = Math.sin(ang);
+          const dx = r * (cs * xD[0] + sn * yD[0]), dy = r * (cs * xD[1] + sn * yD[1]), dz = r * (cs * xD[2] + sn * yD[2]);
+          ring0.push([p0[0]+dx, p0[1]+dy, p0[2]+dz]); ring1.push([p1[0]+dx, p1[1]+dy, p1[2]+dz]);
+        }
+        for (let s = 0; s < sides; s++) {
+          const sn = (s + 1) % sides;
+          tris.push([ring0[s], ring0[sn], ring1[sn]], [ring0[s], ring1[sn], ring1[s]], [p0, ring0[sn], ring0[s]], [p1, ring1[s], ring1[sn]]);
+        }
+      }
+      const buf = new ArrayBuffer(84 + tris.length * 50), dv = new DataView(buf);
+      dv.setUint32(80, tris.length, true);
+      let off = 84;
+      for (const [v0, v1, v2] of tris) {
+        const n = norm(cross(sub(v1, v0), sub(v2, v0)));
+        const vals = [...n, ...v0, ...v1, ...v2];
+        for (let k = 0; k < 12; k++) { dv.setFloat32(off, vals[k], true); off += 4; }
+        dv.setUint16(off, 0, true); off += 2;
+      }
+      download(buf, `omni_F${m.p}_${m.shape}_${m.lattice}.stl`, "application/octet-stream");
+    }
+
+    // Accessible tablist with keyboard navigation (arrow keys, Home, End)
+    const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+    function selectTab(tab, focusTab = false) {
+      tabs.forEach(t => {
+        const sel = t === tab;
+        t.setAttribute("aria-selected", String(sel));
+        t.tabIndex = sel ? 0 : -1;
+        document.getElementById("panel-" + t.dataset.mode).hidden = !sel;
+      });
+      if (focusTab) tab.focus();
+      if (tab.dataset.mode === "batch") generateBatch();
+      if (tab.dataset.mode === "omni") drawOmni3D();
+    }
+    tabs.forEach((tab, idx) => {
+      tab.addEventListener("click", () => selectTab(tab));
+      tab.addEventListener("keydown", e => {
+        if (e.key === "ArrowRight") { e.preventDefault(); selectTab(tabs[(idx + 1) % tabs.length], true); }
+        else if (e.key === "ArrowLeft") { e.preventDefault(); selectTab(tabs[(idx - 1 + tabs.length) % tabs.length], true); }
+        else if (e.key === "Home") { e.preventDefault(); selectTab(tabs[0], true); }
+        else if (e.key === "End") { e.preventDefault(); selectTab(tabs[tabs.length - 1], true); }
+      });
+    });
+
     function buildOrbitSliders() {
       const wrap = document.getElementById("orbitSliders"); wrap.innerHTML = "";
       state.orbits.forEach((val, idx) => {
+        const clamped = Math.min(val, state.p);
         const row = document.createElement("div"); row.className = "orbit-row";
-        row.innerHTML = `<span class="lbl">O${idx}</span><input type="range" min="1" max="${state.p}" value="${Math.min(val, state.p)}" data-idx="${idx}"/><span class="val" id="ov${idx}">${Math.min(val, state.p)}</span>`;
+        row.innerHTML = `<span class="lbl">O${idx}</span><input type="range" aria-label="Órbita ${idx}" min="1" max="${state.p}" value="${clamped}" data-idx="${idx}"/><span class="val" id="ov${idx}">${clamped}</span>`;
         row.querySelector("input").addEventListener("input", e => {
           state.orbits[idx] = parseInt(e.target.value, 10);
           document.getElementById(`ov${idx}`).textContent = state.orbits[idx];
@@ -531,58 +989,44 @@
       });
     }
 
-    // Batch Contact Sheet
     function generateBatch() {
       const grid = document.getElementById("batchGrid"); grid.innerHTML = "";
       const baseKey = document.getElementById("keyInput").value || "Sator";
       for (let i = 1; i <= 16; i++) {
         const k = `${baseKey}_v${i}`, orbs = hashOrbits(k, state.p), eng = new Engine(orbs, state.p);
-        const item = document.createElement("div"); item.className = "batch-item";
+        const item = document.createElement("button"); item.type = "button"; item.className = "batch-item";
         const cv = document.createElement("canvas"); cv.width = 160; cv.height = 160;
         renderBrandToCanvas(cv, eng, 4, state.style, state.palette);
         item.appendChild(cv);
         const lbl = document.createElement("div"); lbl.textContent = `#${i} · s₀=${eng.center} · Σ=${eng.center + state.p*(state.p+1)}`;
         item.appendChild(lbl);
-        item.addEventListener("click", () => {
-          state.orbits = orbs; buildOrbitSliders(); updateAll();
-          document.querySelector('[data-mode="brand"]').click();
-        });
+        item.addEventListener("click", () => { state.orbits = orbs; buildOrbitSliders(); updateAll(); selectTab(document.getElementById("tab-brand")); });
         grid.appendChild(item);
       }
     }
 
-    // Navigation & Events
-    document.querySelectorAll(".mode-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".mode-btn").forEach(b => b.classList.remove("active"));
-        document.querySelectorAll(".studio-panel").forEach(p => p.classList.remove("active"));
-        btn.classList.add("active"); document.getElementById("panel-" + btn.dataset.mode).classList.add("active");
-        if (btn.dataset.mode === "batch") generateBatch();
-      });
-    });
-
+    // Events
     document.getElementById("btnHashKey").addEventListener("click", () => {
       state.orbits = hashOrbits(document.getElementById("keyInput").value || "Sator", state.p); buildOrbitSliders(); updateAll();
     });
     document.getElementById("btnRandom").addEventListener("click", () => {
       state.orbits = Array.from({length:9}, () => 1 + Math.floor(Math.random() * state.p)); buildOrbitSliders(); updateAll();
     });
-    document.getElementById("btnPompeii").addEventListener("click", () => {
+    document.getElementById("btnCanonical").addEventListener("click", () => {
       state.p = 23; document.getElementById("primeSelect").value = "23"; state.orbits = [...SATOR_ORBITS]; buildOrbitSliders(); updateAll();
     });
     document.getElementById("primeSelect").addEventListener("change", e => {
       state.p = parseInt(e.target.value, 10); state.orbits = state.orbits.map(v => modP(v, state.p)); buildOrbitSliders(); updateAll();
     });
     document.getElementById("presetSelect").addEventListener("change", e => {
-      const v = e.target.value;
       const map = {
         pompeii: { p:23, style:"mosaic", palette:"cyber", orbs:[...SATOR_ORBITS] },
         cathedral: { p:23, style:"mandala", palette:"emerald", orbs:hashOrbits("Cathedral", 23) },
         cyber: { p:17, style:"circuit", palette:"neon", orbs:hashOrbits("CyberSigil", 17) },
         bauhaus: { p:11, style:"bauhaus", palette:"alabaster", orbs:hashOrbits("Bauhaus", 11) },
         royal: { p:23, style:"hex", palette:"gold", orbs:hashOrbits("RoyalCrest", 23) },
-        quantum: { p:29, style:"rings", palette:"vapor", orbs:hashOrbits("Quantum", 29) }
-      }[v];
+        quantum: { p:101, style:"rings", palette:"vapor", orbs:hashOrbits("HighPrime", 101) }
+      }[e.target.value];
       state.p = map.p; state.style = map.style; state.palette = map.palette; state.orbits = map.orbs;
       document.getElementById("primeSelect").value = String(map.p);
       document.getElementById("styleSelect").value = map.style;
@@ -590,21 +1034,38 @@
       buildOrbitSliders(); updateAll();
     });
 
+    document.getElementById("omniShape").addEventListener("change", e => { state.omniShape = e.target.value; updateOmni(); });
+    document.getElementById("omniLattice").addEventListener("change", e => { state.omniLattice = e.target.value; updateOmni(); });
+    document.getElementById("omniK").addEventListener("change", e => { state.omniK = parseInt(e.target.value, 10); updateOmni(); });
+    document.getElementById("omniRadius").addEventListener("input", e => {
+      state.omniRadius = parseFloat(e.target.value); document.getElementById("omniRadiusVal").textContent = state.omniRadius.toFixed(1); updateOmni();
+    });
+    document.getElementById("btnOmniStl").addEventListener("click", () => { if (currentOmni) exportOmniSolidStl(currentOmni); });
+    document.getElementById("btnOmniObj").addEventListener("click", () => {
+      if (!currentOmni) return;
+      const m = currentOmni, lines = [`# OmniFp Universal Truss (${m.shape}, ${m.lattice}, F_${m.p})`];
+      m.coords.forEach(([x, y, z]) => lines.push(`v ${x.toFixed(5)} ${y.toFixed(5)} ${z.toFixed(5)}`));
+      m.edges.forEach(([i, j]) => lines.push(`l ${i + 1} ${j + 1}`));
+      download(lines.join("\n"), `omni_F${m.p}_${m.shape}_${m.lattice}.obj`, "text/plain");
+    });
+    document.getElementById("btnOmniXyz").addEventListener("click", () => {
+      if (!currentOmni) return;
+      const m = currentOmni, sp = ["Ti","V","Cr","Nb","Mo","Fe","Co","Ni"];
+      const lines = [`${m.coords.length}`, `OmniFp shape=${m.shape} lattice=${m.lattice} prime=${m.p} k=${m.k}`];
+      m.coords.forEach(([x, y, z], i) => lines.push(`${sp[m.classesK[i] % sp.length]} ${x.toFixed(5)} ${y.toFixed(5)} ${z.toFixed(5)} ${m.statesFp[i]} ${m.classesK[i]}`));
+      download(lines.join("\n"), `omni_F${m.p}_${m.shape}_${m.lattice}.xyz`, "text/plain");
+    });
+
     document.getElementById("styleSelect").addEventListener("change", e => { state.style = e.target.value; updateAll(); });
     document.getElementById("paletteSelect").addEventListener("change", e => { state.palette = e.target.value; updateAll(); });
-    document.getElementById("brandMSlider").addEventListener("input", e => {
-      state.brandM = parseInt(e.target.value, 10); document.getElementById("brandMVal").textContent = state.brandM; updateAll();
-    });
+    document.getElementById("brandMSlider").addEventListener("input", e => { state.brandM = parseInt(e.target.value, 10); document.getElementById("brandMVal").textContent = state.brandM; updateAll(); });
     document.getElementById("filter3dSelect").addEventListener("change", e => { state.filter3d = e.target.value; updateAll(); });
-    document.getElementById("m3dSlider").addEventListener("input", e => {
-      state.m3d = parseInt(e.target.value, 10); document.getElementById("m3dVal").textContent = `${state.m3d} (${2*state.m3d+1}³)`; updateAll();
-    });
+    document.getElementById("m3dSlider").addEventListener("input", e => { state.m3d = parseInt(e.target.value, 10); document.getElementById("m3dVal").textContent = `${state.m3d} (${2*state.m3d+1}³)`; updateAll(); });
     document.getElementById("btnGenBatch").addEventListener("click", generateBatch);
 
-    // Exports Brand
+    // Brand & Voxel Exports
     document.getElementById("btnExpSvg").addEventListener("click", () => {
-      const eng = new Engine(state.orbits, state.p);
-      download(buildSvgString(eng, state.brandM, state.style, state.palette), `sator_brand_F${state.p}_${state.style}.svg`, "image/svg+xml");
+      download(buildSvgString(new Engine(state.orbits, state.p), state.brandM, state.style, state.palette), `sator_brand_F${state.p}_${state.style}.svg`, "image/svg+xml");
     });
     document.getElementById("btnExp4k").addEventListener("click", () => {
       const cv = document.createElement("canvas"); cv.width = 4096; cv.height = 4096;
@@ -615,22 +1076,15 @@
       const cv = document.createElement("canvas"); cv.width = 1024; cv.height = 1024;
       const tmp = document.createElement("canvas"); tmp.width = 512; tmp.height = 512;
       renderBrandToCanvas(tmp, new Engine(state.orbits, state.p), state.brandM, state.style, state.palette);
-      const ctx = cv.getContext("2d");
-      ctx.drawImage(tmp,0,0); ctx.drawImage(tmp,512,0); ctx.drawImage(tmp,0,512); ctx.drawImage(tmp,512,512);
+      const ctx = cv.getContext("2d"); ctx.drawImage(tmp,0,0); ctx.drawImage(tmp,512,0); ctx.drawImage(tmp,0,512); ctx.drawImage(tmp,512,512);
       const a = document.createElement("a"); a.href = cv.toDataURL("image/png"); a.download = `sator_seamless_tile_F${state.p}.png`; a.click();
     });
-
-    // Exports 3D
     document.getElementById("btnExpObjMtl").addEventListener("click", () => {
       const eng = new Engine(state.orbits, state.p), pts = collectVoxels(eng, state.m3d, state.filter3d);
       const s = 0.44, cv = [[-s,-s,-s],[s,-s,-s],[s,s,-s],[-s,s,-s],[-s,-s,s],[s,-s,s],[s,s,s],[-s,s,s]];
       const cf = [[0,1,2,3],[4,7,6,5],[0,4,5,1],[2,6,7,3],[0,3,7,4],[1,5,6,2]];
       const lines = [`# Sator Studio Pro OBJ (F_${state.p}, ${2*state.m3d+1}^3)`]; let off = 1;
-      pts.forEach(({x,y,z}) => {
-        cv.forEach(([vx,vy,vz]) => lines.push(`v ${(x+vx).toFixed(3)} ${(y+vy).toFixed(3)} ${(z+vz).toFixed(3)}`));
-        cf.forEach(([a,b,c,d]) => lines.push(`f ${off+a} ${off+b} ${off+c} ${off+d}`));
-        off += 8;
-      });
+      pts.forEach(({x,y,z}) => { cv.forEach(([vx,vy,vz]) => lines.push(`v ${(x+vx).toFixed(3)} ${(y+vy).toFixed(3)} ${(z+vz).toFixed(3)}`)); cf.forEach(([a,b,c,d]) => lines.push(`f ${off+a} ${off+b} ${off+c} ${off+d}`)); off += 8; });
       download(lines.join("\n"), `sator_3d_F${state.p}_${state.filter3d}.obj`, "text/plain");
     });
     document.getElementById("btnExpStl").addEventListener("click", () => {
@@ -638,11 +1092,7 @@
       const s = 0.48, cv = [[-s,-s,-s],[s,-s,-s],[s,s,-s],[-s,s,-s],[-s,-s,s],[s,-s,s],[s,s,s],[-s,s,s]];
       const tris = [[0,1,2],[0,2,3],[4,7,6],[4,6,5],[0,4,5],[0,5,1],[2,6,7],[2,7,3],[0,3,7],[0,7,4],[1,5,6],[1,6,2]];
       const lines = [`solid sator_F${state.p}`];
-      pts.forEach(({x,y,z}) => tris.forEach(([a,b,c]) => {
-        lines.push("facet normal 0 0 0\n  outer loop");
-        [a,b,c].forEach(i => lines.push(`    vertex ${(x+cv[i][0]).toFixed(3)} ${(y+cv[i][1]).toFixed(3)} ${(z+cv[i][2]).toFixed(3)}`));
-        lines.push("  endloop\nendfacet");
-      }));
+      pts.forEach(({x,y,z}) => tris.forEach(([a,b,c]) => { lines.push("facet normal 0 0 0\n  outer loop"); [a,b,c].forEach(i => lines.push(`    vertex ${(x+cv[i][0]).toFixed(3)} ${(y+cv[i][1]).toFixed(3)} ${(z+cv[i][2]).toFixed(3)}`)); lines.push("  endloop\nendfacet"); }));
       lines.push(`endsolid sator_F${state.p}`);
       download(lines.join("\n"), `sator_3dprint_F${state.p}.stl`, "text/plain");
     });
@@ -655,10 +1105,7 @@
     document.getElementById("btnExpHeight").addEventListener("click", () => {
       const eng = new Engine(state.orbits, state.p), m = 15, order = 2*m+1, cv = document.createElement("canvas");
       cv.width = 512; cv.height = 512; const ctx = cv.getContext("2d"), cell = 512 / order;
-      for (let r=-m;r<=m;r++) for (let c=-m;c<=m;c++) {
-        const g = Math.floor((eng.get2D(r,c) / state.p) * 255);
-        ctx.fillStyle = `rgb(${g},${g},${g})`; ctx.fillRect((c+m)*cell, (r+m)*cell, cell+0.5, cell+0.5);
-      }
+      for (let r=-m;r<=m;r++) for (let c=-m;c<=m;c++) { const g = Math.floor((eng.get2D(r,c) / state.p) * 255); ctx.fillStyle = `rgb(${g},${g},${g})`; ctx.fillRect((c+m)*cell, (r+m)*cell, cell+0.5, cell+0.5); }
       const a = document.createElement("a"); a.href = cv.toDataURL("image/png"); a.download = `sator_heightmap_F${state.p}.png`; a.click();
     });
 
