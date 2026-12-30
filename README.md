@@ -1,5 +1,8 @@
 # Sator & OmniF$_p$ Tensor Engine (`sator-tensor-engine` v2.1)
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25776986.svg)](https://doi.org/10.5281/zenodo.25776986)
+[![CI — Python Tests & Lean 4](https://github.com/watson9898/sator-tensor-engine/actions/workflows/ci.yml/badge.svg)](https://github.com/watson9898/sator-tensor-engine/actions/workflows/ci.yml)
+
 > **Arquitetura algébrica determinística sobre corpos finitos primos arbitrários $\mathbb{F}_p$ — combinando tensores bissimétricos $D_{3d}$ de 9 órbitas, campos universais Korobov–Galois / Constante Plástica $\rho_3$ (OmniF$_p$) para qualquer geometria 3D com $\ge 99\%$ de entropia, provas formais paramétricas em Lean 4 e validação física via Elementos Finitos 3D (FEA).**  
 > *Pacote instalável (`pip install -e .`) + Skill multi-IA + Studio Web v2.1 + Blender Add-on v2.0 + GitHub Actions CI (Lean 4 + `pytest`).*
 

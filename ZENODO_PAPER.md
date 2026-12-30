@@ -1,6 +1,7 @@
 # Universal Shape-Agnostic Korobov–Galois Fields and Bisymmetric $D_{3d}$ Tensors over Arbitrary Prime Finite Fields $\mathbb{F}_p$: Formal Verification in Lean 4 and $\ge 99\%$ Entropy Control in 3D Lattices and Metamaterials
 
-**Autor / Criador:** watson9898 (https://github.com/watson9898/sator-tensor-engine)  
+**Autor / Criador:** Watson Vitor Lopes Ivo (`watson9898`, Independent Researcher, Pouso Alegre, MG, Brazil — https://github.com/watson9898/sator-tensor-engine)  
+**DOI Zenodo:** https://doi.org/10.5281/zenodo.25776986 (Concept DOI: `10.5281/zenodo.25776985`)  
 **Versão:** 2.1.0 (Preprint Metodológico + Provas Paramétricas Lean 4 + Validação FEA 3D)  
 **Áreas:** Matemática Discreta · Geometria dos Números ($\mathbb{F}_p$) · Verificação Formal (Lean 4) · Metamateriais 3D · Mecânica Estrutural (FEA)  
 **Palavras-chave:** Korobov–Galois Fields; Prime Finite Fields $\mathbb{F}_p$; Bisymmetric Tensors; Crystallographic Group $D_{3d}$; Parity Obstruction Theorem; Lean 4 Formal Verification; Signed Distance Functions (SDF); Warren–Cowley Short-Range Order; 3D Metamaterials.
