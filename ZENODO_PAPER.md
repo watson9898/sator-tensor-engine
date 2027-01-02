@@ -1,8 +1,8 @@
 # Campos Lineares de Korobov–Galois, Compressão Geométrica de Fibonacci/$\rho_3$ e Tensores Bissimétricos $D_{3d}$ sobre Corpos Finitos Primos $\mathbb{F}_p$: Verificação Formal em Lean 4 e Validação Mecânica FEA 3D
 
 **Autor:** Watson Vitor Lopes Ivo (`watson9898`, Pesquisador Independente, Pouso Alegre, MG, Brasil — https://github.com/watson9898/sator-tensor-engine)  
-**DOI Zenodo:** https://doi.org/10.5281/zenodo.25776985 *(Concept DOI — resolve sempre para a versão mais recente; v2.2: `25904414`, v2.1: `25776986`)*  
-**Versão:** 3.0.0 (LLL até $\mathbb{F}_{1.000.003}$ · Quasicristal 6D · Gyroid TPMS · Espectro Fonônico · CalculiX 2.22 Timoshenko B31 · Lean 4)  
+**DOI Zenodo:** https://doi.org/10.5281/zenodo.25776985 *(Concept DOI — resolve sempre para a versão mais recente; v3.0: `25906188`, v2.2: `25904414`, v2.1: `25776986`)*  
+**Versão:** 3.1.0 (Passo 5 Multifísico: CFD TRT-LBM 3D · Física Atômica Bulk PBC ASE/EMT `n=50` · Showcase PBR Blender 5.2.3 · CalculiX 2.22 B31 · LLL até $\mathbb{F}_{1.000.003}$ · Lean 4)  
 **Áreas:** Matemática Discreta · Teoria dos Números ($\mathbb{F}_p$) · Verificação Formal (Lean 4) · Metamateriais 3D · Mecânica Estrutural (Elementos Finitos)  
 **Palavras-chave:** Corpos Finitos Primos $\mathbb{F}_p$; Vetores de Korobov; Constante Plástica $\rho_3$; Espiral de Vogel; Tensores Bissimétricos; Grupo Cristalográfico $D_{3d}$; Obstrução de Paridade; Verificação Formal Lean 4; Entropia de Shannon; Ordem de Curto Alcance de Warren–Cowley; Análise por Elementos Finitos (FEA).
 
@@ -44,6 +44,9 @@ Para garantir leitura autocontida desde o primeiro contato, toda letra, símbolo
 | **$\lambda_2$ (Fiedler)** | Conectividade algébrica | 2º menor autovalor do Laplaciano ponderado $L = D - W$; mede ausência de gargalos na treliça. |
 | **$\omega_1$ / Gap Fonônico** | Frequência fundamental e gap modal | Solução do problema generalizado de vibração $K\phi = \omega^2 M\phi$ (dinâmica de ondas elásticas). |
 | **B31 / $\sigma_{\text{vM}}$** | Viga de Timoshenko 3D / Tensão de von Mises | Elemento de viga 3D com flexão, torção e cisalhamento no CalculiX 2.22 (PLA, massa idêntica). |
+| **TRT-LBM / $\Lambda$** | Lattice Boltzmann de Dois Tempos de Relaxação | Solver CFD 3D D3Q19 com parâmetro mágico $\Lambda = 3/16$ (elimina dependência da viscosidade nas paredes sólidas). |
+| **$k_D S_v^2$ e $\tau_h$** | Permeabilidade adimensional e tortuosidade | $k_D$ é a permeabilidade de Darcy, $S_v$ a área superficial específica e $\tau_h = \langle|\mathbf{u}|\rangle / \langle u_z\rangle$ a tortuosidade hidráulica. |
+| **$\Delta E_{\text{mix}}$ e RMSD** | Energia de mistura e distorção elástica | $\Delta E_{\text{mix}}$ (meV/átomo) em relação aos metais puros FCC; RMSD ($\text{\AA}$) é o deslocamento quadrático médio pós-relaxação BFGS. |
 
 ---
 
@@ -162,6 +165,60 @@ Comparação linear-elástica ($Ku = f$, compressão triaxial X/Y/Z a $1\%$ de d
 
 ![Prova Física Avançada v3.0: CalculiX 2.22 Timoshenko B31 e Espectro Fonônico](docs/images/v30_calculix_spectral_proof.png)
 
+### 4.4 Passo 5 (v3.1): Validação Multifísica — CFD em Meios Porosos 3D (TRT-LBM), Física Atômica Bulk PBC (ASE/EMT, $n=50$) e Showcase PBR (Blender 5.2.3)
+
+Para fechar o ciclo entre matemática pura, engenharia estrutural, transporte de fluidos e física de materiais, a versão **3.1.0** executa três auditorias físicas independentes com salvaguardas auditadas por um agente crítico científico independente (*Honesty Gate*):
+
+#### A. CFD em Meios Porosos 3D — TRT-LBM D3Q19 ($\Lambda = 3/16$, grade $48^3$)
+Validamos o solver vetorizado TRT-LBM D3Q19 em um duto quadrado Poiseuille 3D ($H=16$, $u_{\text{num}} = 5{,}799\times 10^{-4}$ vs. $u_{\text{exato}} = 5{,}398\times 10^{-4}$, **erro numérico de discretização $= 7{,}43\%$**) e simulamos 3 RVEs periódicos + 1 cilindro confinado a baixo número de Mach ($Ma < 10^{-3}$):
+
+| Topologia Porosa (Grade $48^3$) | Regime / Borda | Porosidade $\phi_{\text{eff}}$ | Permeabilidade $k_D S_v^2$ (vs. Rand) | Tortuosidade $\tau_h$ | Zona Estagnada ($<10\%\bar{u}$) | Conservação $\Delta Q/Q$ |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Quasicristal 6D (`icosa_qc`)** | RVE Periódico | `0,655` | **`0,5048`** (`-0,65%`) | **`1,031`** | `23,0%` | **`0,094%`** |
+| **TPMS Gyroid (`gyroid`)** | RVE Periódico | `0,882` | `0,2944` (`+0,65%`) | `1,070` | **`1,4%`** *(31× menor)* | **`0,046%`** |
+| **Esfera FCC (`sphere_FCC`)** | RVE Periódico | `0,442` | `0,2710` (`-1,61%`) | `1,038` | `43,1%` | `2,47%` |
+| **Cilindro Vogel (`fib_cylinder`)** *(qualitativo)* | Confinado (Z aberto) | `0,322` | *Excluído do ranking* (`0,0067`) | `1,253` | `2,5%` | `65,63%`* |
+
+> **Salvaguardas Obrigatórias de CFD (*Honesty Gate*):**
+> 1. **`fib_cylinder` excluído do ranking quantitativo de $k_D$:** a descontinuidade nas tampas Z não-periódicas gerou $\Delta Q/Q = 65{,}63\%$; o resultado é mantido apenas como visualização qualitativa de fluxo confinado até a inclusão de *plenums* de entrada/saída.
+> 2. **Iso-permeabilidade dentro da incerteza numérica:** nos 3 RVEs periódicos ($\Delta Q/Q < 2{,}5\%$), as variações entre OmniF$_p$ e o controle aleatório ($-1{,}61\%$ a $+0{,}65\%$) estão abaixo do erro de discretização ($7{,}43\%$). O resultado científico rigoroso é **preservação da permeabilidade hidráulica (iso-permeabilidade)** enquanto a topologia define a fronteira de Pareto entre permeabilidade máxima (`icosa_qc`) e eliminação de zonas mortas (`gyroid`, $1{,}4\%$ vs. $43{,}1\%$ na `sphere_FCC`).
+
+![CFD 3D TRT-LBM em Meios Porosos v3.1](docs/images/v31_cfd_lbm_flow_fields.png)
+
+#### B. Física Atômica Bulk PBC em Liga de Alta Entropia (ASE 3.30.0 / EMT · `Cu-Ni-Pd-Pt-Ag` FCC · $N=256$, $n=50$ Controles)
+Para eliminar viés de segregação superficial, simulamos uma supercélula periódica bulk FCC ($4\times 4\times 4$, $N = 256$ átomos, composição equiatômica `Cu-Ni-Pd-Pt-Ag`) com relaxação completa de célula e posições via `FrechetCellFilter` + BFGS ($f_{\max} < 0{,}01\text{ eV/\AA}$) e estabilidade térmica NVT Langevin a $300\text{ K}$, comparando **OmniF$_p$** contra **$n = 50$ soluções sólidas aleatórias de mesma composição**:
+
+| Métrica Atomística (Bulk PBC · EMT · $n=50$) | OmniF$_p$ v3.1 | Aleatório (Média $\pm$ DP) | Diferença / Ganho | Estatística Empírica |
+| :--- | :---: | :---: | :---: | :---: |
+| **Warren–Cowley 1NN** ($\alpha_{ii} = 1 - P_{ii}/c_i$) | **`+0,8246`** | `+0,0085` | Ordem anti-aglomerada | Determinístico |
+| **Energia de Mistura Não-Relaxada** ($\Delta E_{\text{unrel}}$) | **`32,52 meV/at`** | `50,17 meV/at` | **`-17,65 meV/at` (`-35,2%`)** | Alívio estérico imediato |
+| **Distorção Elástica Pós-Relaxação (RMSD)** | **`0,0595 Å`** | `0,0956 Å` | **`-37,71%`** | **`p = 0,0196*`** *(50/50)* |
+| **Energia de Mistura Pós-Relaxação** ($\Delta E_{\text{mix}}$) | `22,40 meV/at` | `25,80 ± 2,54 meV/at` | `-3,40 meV/at` ($d = -1{,}34$) | `p = 0,1373` *(tendência)* |
+| **Supressão 1NN Ag–Ag** ($g_{\text{Ag-Ag}}$ em $2{,}75\text{ Å}$) | **`~2,7`** | `~15,2` | **`-82%` pares Ag–Ag** | $g_{\text{Ag-Ni}} \to 18{,}4$ |
+
+> **Salvaguardas Obrigatórias Atomísticas (*Honesty Gate*):**
+> 1. **Convenção explícita de sinal:** definimos $\alpha_{ii} = 1 - P_{ii}/c_i$, de modo que $\alpha_{ii} > 0$ indica **repulsão de pares iguais** (confirmada pela queda de $\sim 82\%$ em $g_{\text{Ag-Ag}}$).
+> 2. **Significância estatística transparente:** a redução de distorção elástica (**RMSD `-37,71%`**) é **estatisticamente significativa ($p = 0{,}0196 < 0{,}05$, 1º lugar entre 51 configurações)** e explicada pela decomposição energética ($-17{,}65\text{ meV/at}$ menos tensão já na rede não-relaxada). Já a diferença residual pós-BFGS ($\Delta E = -3{,}40\text{ meV/at}$, $d = -1{,}34$) permanece como **tendência de grande tamanho de efeito ($p = 0{,}1373 > 0{,}05$)**.
+> 3. **Escopo do potencial EMT:** $\Delta E_{\text{mix}} = +22{,}40\text{ meV/at} > 0$ indica caráter endotérmico a $0\text{ K}$ (estabilizado por entropia configuracional $T\Delta S_{\text{conf}}$); o potencial EMT captura com precisão o alívio estérico/elástico de raios atômicos, mas não modela magnetismo (Ni) nem efeitos eletrônicos *d-band* de DFT/MLIP (planejados para v3.2).
+
+![Física Atômica Bulk PBC em Liga HEA Cu-Ni-Pd-Pt-Ag (ASE/EMT, n=50)](docs/images/v31_atomistic_ase_emt_proof.png)
+
+#### C. Síntese das 3 Perguntas Científicas & Matriz de Seleção de Engenharia (Fronteira de Pareto)
+1. **Q1 (Desacoplamento de Kozeny–Carman):** O Quasicristal 6D maximiza permeabilidade adimensional ($k_D S_v^2 = 0{,}5048$, $\tau_h = 1{,}031$) com rigidez $+2{,}39\%$, mas retém $23{,}0\%$ de zona estagnada; o Gyroid TPMS elimina zonas mortas ($1{,}4\%$, $31\times$ menor que esfera FCC) mantendo iso-permeabilidade sob modulação $\Phi_{23}$.
+2. **Q2 (Alívio Estérico em HEAs sem Monte Carlo):** O campo determinístico $\text{OmniF}_p$ reduz em $35{,}2\%$ a penalidade elástica inicial e em $37{,}71\%$ o RMSD pós-relaxação ($p = 0{,}0196$) ao cercar átomos grandes (Ag) por átomos pequenos (Ni) em tempo $O(N)$.
+3. **Q3 (Matriz de Seleção Prática):**
+   - **Trocadores de calor / reatores catalíticos:** **Gyroid TPMS** ($1{,}4\%$ zona estagnada, $\Delta Q/Q = 0{,}046\%$, $100\%$ anti-aglomeração).
+   - **Implantes ósseos / *scaffolds* porosos:** **Quasicristal Icosaédrico 6D (`icosa_qc`)** (maior $k_D S_v^2 = 0{,}5048$, menor $\tau_h = 1{,}031$, $+2{,}39\%$ rigidez, $-8{,}86\%$ tensão).
+   - **Colunas e braços estruturais sob compressão/flexão:** **Cilindro Vogel (`fib_cylinder`)** (`-15,68%` von Mises no CalculiX B31, `+2,08%` rigidez).
+   - **Triagem rápida de ligas multicomponentes (HEAs):** **Sementes determinísticas $\text{OmniF}_p$** (`-37,71%` RMSD, $p = 0{,}0196$) antes de cálculos DFT/MACE.
+
+![Showcase Fotorrealista PBR em Blender 5.2.3 — 4 Arquiteturas OmniFp v3.1](docs/images/v31_blender_studio_hero.png)
+
+> **Vídeos Científicos em MP4 (Anexos no GitHub Release & Zenodo v3.1.0):**
+> - [`docs/videos/v31_blender_360_turntable.mp4`](docs/videos/v31_blender_360_turntable.mp4) — Turntable 360° fotorrealista PBR em Blender 5.2.3.
+> - [`docs/videos/v31_cfd_flow_tomography.mp4`](docs/videos/v31_cfd_flow_tomography.mp4) — Tomografia 3D do escoamento TRT-LBM no Gyroid TPMS.
+> - [`docs/videos/v31_atomistic_hea_300k.mp4`](docs/videos/v31_atomistic_hea_300k.mp4) — Dinâmica molecular NVT 300 K da liga HEA `Cu-Ni-Pd-Pt-Ag` (ASE/EMT).
+
 ---
 
 ## 5. Conexões com Problemas Fundamentais da Matemática
@@ -176,6 +233,8 @@ Com transparência metodológica, situamos o motor frente a problemas clássicos
 ## 6. Reprodutibilidade e Referências
 
 - **Provas Lean 4 (0 erros, 0 `sorry`):** `lean lean/SatorF23.lean && lean lean/OmniF23Proofs.lean && lean lean/OmniFpGeneral.lean`
-- **Pacote Python & Testes (37/37):** `pip install -e ".[dev]" && pytest -v`
+- **Pacote Python & Testes (40/40):** `pip install -e ".[dev,multiphysics]" && pytest -v`
 - **Auditoria CalculiX 2.22 (Timoshenko B31):** `omni-ccx --trials 10`
-- **Referências:** Korobov (1959); Cowley (1950); Shannon (1948); Vogel (1979); Conway & Sloane (1999); Moura & Ullrich (2021).
+- **Auditoria CFD TRT-LBM 3D & Atomística ASE/EMT:** `python scripts/cfd_lbm_porous_audit.py` e `python scripts/atomistic_ase_emt_audit.py`
+- **Showcase PBR Blender 5.2.3:** `blender --background --python scripts/blender_render_showcase.py`
+- **Referências:** Korobov (1959); Cowley (1950); Shannon (1948); Vogel (1979); Conway & Sloane (1999); Ginzburg et al. (2008) [TRT-LBM]; Jacobsen et al. (1996) [EMT]; Larsen et al. (2017) [ASE]; Moura & Ullrich (2021) [Lean 4].

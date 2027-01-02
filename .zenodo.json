@@ -1,29 +1,29 @@
 {
-  "title": "Sator & OmniF_p Tensor Engine (v3.0): Redução LLL até F_1.000.003, Quasicristal Icosaédrico 6D, TPMS Gyroid, Espectro Fonônico e Validação em Vigas Timoshenko 3D (CalculiX 2.22) + Lean 4",
+  "title": "Sator & OmniF_p Tensor Engine (v3.1): Benchmark Multifísico (CalculiX B31, CFD TRT-LBM 3D, Física Atômica ASE/EMT n=50, Blender 5.2 PBR) + LLL até F_1.000.003 + Lean 4",
   "creators": [
     {
       "name": "Watson Vitor Lopes Ivo (watson9898)"
     }
   ],
   "upload_type": "software",
-  "description": "Motor matemático determinístico v3.0.0 sobre corpos finitos primos arbitrários F_p (validado até F_1.000.003 via redução de reticulados LLL, com 4,71 milhões de vizinhos livres e 92,7% do teto de Hermite). Inclui Quasicristal Icosaédrico 3D (6D->3D via razão áurea phi, +2,39% rigidez e -8,86% pico de tensão p=0,032), TPMS Gyroid modulado por Phi_23 (100% anti-aglomeração), estruturas comprimidas Fibonacci/Pi, adaptador universal de malhas .STL/.OBJ (--shape mesh), análise espectral/fonônica (Fiedler lambda_2 +2,4% a +4,0%, gap modal até 37,3%), validação física em vigas Timoshenko 3D B31 no CalculiX 2.22 (redução de -15,68% na tensão de von Mises no cilindro Vogel), 3 módulos Lean 4 (0 sorry) e 37 testes pytest.",
+  "description": "Motor matemático determinístico v3.1.0 sobre corpos finitos primos arbitrários F_p (validado até F_1.000.003 via redução de reticulados LLL: 4,71 milhões de vizinhos livres, 92,7% do teto de Hermite) com validação multifísica completa e transparente: (1) Mecânica estrutural em vigas Timoshenko 3D B31 (CalculiX 2.22, -15,68% tensão de von Mises no cilindro Vogel) + FEA Ku=f (n=30) + espectro fonônico/Fiedler lambda_2; (2) CFD em meios porosos 3D (TRT-LBM D3Q19 Lambda=3/16, grade 48^3): Quasicristal 6D atinge maior permeabilidade adimensional (k_D S_v^2 = 0,5048, tortuosidade 1,031) e Gyroid TPMS reduz a zona estagnada a 1,4% (31x menor que esfera FCC) mantendo iso-permeabilidade dentro da incerteza numérica; (3) Física atômica bulk PBC (ASE/EMT, FCC Cu-Ni-Pd-Pt-Ag, N=256, n=50 controles): OmniF_p reduz a energia de mistura não-relaxada em -35,2% (32,52 vs 50,17 meV/at), reduz o RMSD elástico pós-relaxação em -37,71% (p = 0,0196, 50/50 controles) e suprime pares Ag-Ag em ~81% (alpha_ii = +0,82); (4) Showcase fotorrealista Blender 5.2.3 + 3 vídeos científicos MP4 + 3 módulos Lean 4 (0 sorry) + 40 testes pytest.",
   "keywords": [
     "Prime Finite Fields",
     "LLL Lattice Reduction",
     "Icosahedral Quasicrystal",
     "TPMS Gyroid",
-    "Korobov Vectors",
-    "Plastic Constant",
+    "Lattice Boltzmann Method",
+    "Porous Media CFD",
+    "High-Entropy Alloys",
+    "Atomic Simulation Environment",
     "Timoshenko Beam FEA",
     "CalculiX",
-    "Phononic Bandgap",
     "Lean 4 Formal Verification",
-    "Warren-Cowley Short-Range Order",
-    "3D Printed Metamaterials"
+    "Warren-Cowley Short-Range Order"
   ],
   "license": "CC-BY-4.0",
   "language": "por",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "related_identifiers": [
     {
       "identifier": "https://github.com/watson9898/sator-tensor-engine",

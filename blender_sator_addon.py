@@ -1,13 +1,13 @@
 bl_info = {
     "name": "Sator & OmniFp Tensor Metamaterial Generator (F_p)",
     "author": "watson9898 (Sator Tensor Engine)",
-    "version": (3, 0, 0),
+    "version": (3, 1, 0),
     "blender": (3, 6, 0),
     "location": "View3D > Add > Mesh > Sator / OmniFp",
     "description": (
-        "v2.2: Gera cristais D_3d (9 órbitas sobre F_p) e metamateriais universais "
-        "Korobov-Galois / Plastic-rho3 OmniF_p em formas SDF, cascas comprimidas Fibonacci+Pi "
-        "(fib_sphere, plastic_sphere, fib_cylinder, fib_torus equal-area) e redes SC/BCC/FCC."
+        "v3.1: Gera cristais D_3d (9 órbitas sobre F_p) e metamateriais universais "
+        "Korobov-Galois / Plastic-rho3 / LLL OmniF_p em formas SDF, Quasicristal 6D, Gyroid TPMS, "
+        "cascas comprimidas Fibonacci+Pi (fib_sphere, plastic_sphere, fib_cylinder, fib_torus) e redes SC/BCC/FCC."
     ),
     "category": "Add Mesh",
 }

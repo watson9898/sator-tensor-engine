@@ -1,11 +1,11 @@
-# Sator & OmniF$_p$ Tensor Engine (v3.0)
+# Sator & OmniF$_p$ Tensor Engine (v3.1)
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25776985.svg)](https://doi.org/10.5281/zenodo.25776985)
 [![CI — Python Tests & Lean 4](https://github.com/watson9898/sator-tensor-engine/actions/workflows/ci.yml/badge.svg)](https://github.com/watson9898/sator-tensor-engine/actions/workflows/ci.yml)
 
-> **Motor matemático determinístico sobre corpos finitos primos $\mathbb{F}_p$ para geração de treliças metamateriais 3D (impressão 3D em `.STL`) e estruturas cristalinas atômicas (`.XYZ` e VASP `POSCAR`) em qualquer geometria — cubos, esferas, cilindros, toros, cones, domos ou qualquer malha 3D `.STL`/`.OBJ` — com provas formais em Lean 4 e validação mecânica por Elementos Finitos 3D (FEA).**
+> **Motor matemático determinístico sobre corpos finitos primos $\mathbb{F}_p$ (validado até $\mathbb{F}_{1.000.003}$ via LLL) para geração de treliças metamateriais 3D (`.STL`) e ligas atômicas (`.XYZ` / `POSCAR`) em qualquer geometria, com provas formais em Lean 4 e benchmark multifísico completo: Elementos Finitos 3D (`Ku=f` + CalculiX 2.22 Timoshenko B31), CFD em Meios Porosos 3D (TRT-LBM D3Q19), Física Atômica Bulk PBC (ASE/EMT `n=50`) e Showcase PBR em Blender 5.2.3.**
 
-![Da Epigrafia Romana ao Tensor Cristalográfico 3D](docs/images/origin_tensor.jpg)
+![Showcase Fotorrealista PBR em Blender 5.2.3 — 4 Arquiteturas OmniFp v3.1](docs/images/v31_blender_studio_hero.png)
 
 ---
 
@@ -213,6 +213,22 @@ sator-engine sign --text "Contrato #2026" --prime 1009
 
 ---
 
+## Passo 5 (v3.1): Validação Multifísica — CFD 3D (TRT-LBM), Física Atômica (ASE/EMT `n=50`) e Vídeos MP4
+
+| Domínio Físico | Software / Solver | Resultado Principal Verificado | Prova Visual & Vídeo |
+| :--- | :--- | :--- | :--- |
+| **Mecânica B31 (Flexão/Cisalhamento)** | **CalculiX 2.22** (PLA iso-massa) | `fib_cylinder`: **`-15,68%`** tensão von Mises (10/10 controles) e `+2,08%` rigidez | `v30_calculix_spectral_proof.png` |
+| **CFD em Meios Porosos 3D** | **TRT-LBM D3Q19** ($\Lambda=3/16$, $48^3$) | `icosa_qc`: maior permeabilidade ($k_D S_v^2 = 0{,}5048$, $\tau_h = 1{,}031$); `gyroid`: **`1,4%`** zona estagnada ($31\times$ menor que esfera FCC) com iso-permeabilidade dentro do erro numérico ($7{,}43\%$) | `v31_cfd_lbm_flow_fields.png` + [`v31_cfd_flow_tomography.mp4`](docs/videos/v31_cfd_flow_tomography.mp4) |
+| **Física Atômica Bulk PBC (HEA)** | **ASE 3.30.0 / EMT** (`Cu-Ni-Pd-Pt-Ag`, $N=256$, $n=50$) | **`-35,2%`** energia de mistura não-relaxada (`32,52` vs `50,17 meV/at`), **`-37,71%`** distorção elástica RMSD (**`p = 0,0196`** em 50/50) e **`~82%`** supressão de pares Ag–Ag em 1NN ($\alpha_{ii} = +0{,}82$) | `v31_atomistic_ase_emt_proof.png` + [`v31_atomistic_hea_300k.mp4`](docs/videos/v31_atomistic_hea_300k.mp4) |
+| **Renderização Fotorrealista PBR** | **Blender 5.2.3 LTS** (Cycles/EEVEE PBR) | 4 geometrias em metais realistas + turntable 360° | `v31_blender_studio_hero.png` + [`v31_blender_360_turntable.mp4`](docs/videos/v31_blender_360_turntable.mp4) |
+
+![CFD 3D TRT-LBM em Meios Porosos v3.1](docs/images/v31_cfd_lbm_flow_fields.png)
+![Física Atômica Bulk PBC em Liga HEA Cu-Ni-Pd-Pt-Ag (ASE/EMT, n=50)](docs/images/v31_atomistic_ase_emt_proof.png)
+
+> **Transparência Metodológica (*Honesty Gate*):** o cilindro confinado `fib_cylinder` apresentou $\Delta Q/Q = 65{,}63\%$ em CFD por ausência de *plenums* Z e foi excluído do ranking quantitativo de $k_D$; no módulo atomístico EMT, o ganho residual pós-BFGS ($\Delta E = -3{,}40\text{ meV/at}$, $d = -1{,}34$, $p = 0{,}137$) é uma tendência endotérmica ($\Delta E_{\text{mix}} > 0$ a $0\text{ K}$) que aguarda validação DFT/MACE na v3.2.
+
+---
+
 ## Verificação Formal (Lean 4) & Testes Automatizados (`pytest`)
 
 ```bash
@@ -221,11 +237,14 @@ lean lean/SatorF23.lean
 lean lean/OmniF23Proofs.lean
 lean lean/OmniFpGeneral.lean
 
-# Rodar suíte completa de testes automatizados (37 testes)
+# Rodar suíte completa de testes automatizados (40 testes)
 pytest -v
 
-# Rodar auditoria física CalculiX 2.22 (Vigas Timoshenko 3D B31)
+# Rodar auditorias multifísicas locais (0 tokens de IA)
 omni-ccx --trials 10
+python scripts/cfd_lbm_porous_audit.py
+python scripts/atomistic_ase_emt_audit.py
+blender --background --python scripts/blender_render_showcase.py
 
 # Gerar pacote pronto para simulações pesadas (CFD OpenFOAM + MACE/LAMMPS — 0 tokens, aviso de disco incluso)
 python scripts/export_heavy_sim_bundle.py --shape fib_cylinder --out-dir heavy_sim_bundle
@@ -260,21 +279,30 @@ sator-tensor-engine/
 │   ├── OmniF23Proofs.lean        # Provas Lean 4: Korobov-Galois Φ_23, SC/BCC/FCC, bola 92 viz.
 │   └── OmniFpGeneral.lean        # Provas Paramétricas Lean 4 para QUALQUER primo p
 ├── scripts/
-│   ├── omni_f23_engine.py        # Motor Universal v2.2 (SDF, Fib+π/ρ_3, --shape mesh, 2-Opt, .STL)
-│   ├── fea_truss_benchmark.py    # Benchmark físico FEA 3D (rigidez direta Ku=f, iso-massa)
-│   └── sator_engine_pro.py       # Motor CLI unificado (v1.0 zero-deps + subcomando omni)
+│   ├── omni_f23_engine.py           # Motor Universal v3.1 (SDF, LLL, Quasicristal 6D, Gyroid, Fib+π/ρ_3, --shape mesh)
+│   ├── fea_truss_benchmark.py       # Benchmark físico FEA 3D (rigidez direta Ku=f + Fiedler λ_2 + fonônico)
+│   ├── calculix_timoshenko_audit.py # Auditoria física CalculiX 2.22 (vigas Timoshenko 3D B31)
+│   ├── cfd_lbm_porous_audit.py      # Solver CFD 3D TRT-LBM D3Q19 em meios porosos + vídeo tomografia MP4
+│   ├── atomistic_ase_emt_audit.py   # Relaxação atomística bulk PBC + MD 300 K (ASE/EMT HEA, n=50) + vídeo MP4
+│   ├── blender_render_showcase.py   # Renders fotorrealistas PBR + turntable 360° MP4 (Blender 5.2.3)
+│   ├── export_heavy_sim_bundle.py   # Empacotador OpenFOAM + MACE/LAMMPS (0 tokens, aviso de disco)
+│   └── sator_engine_pro.py          # Motor CLI unificado (v1.0 zero-deps + subcomando omni)
+├── docs/
+│   ├── images/                      # Provas visuais 300 DPI (v2.2, v3.0, v3.1 CFD/ASE/Blender)
+│   ├── videos/                      # 3 vídeos científicos MP4 (turntable PBR, tomografia CFD, MD 300 K)
+│   └── TUTORIAL_CFD_E_DINAMICA_MOLECULAR.md
 ├── tests/
-│   └── test_sator_and_omni.py    # Suíte pytest (33 testes: teoremas, formas, malhas, FEA, p=1009)
-├── studio/index.html             # Studio Pro (Visualizador 3D + Brand + Lean 4)
-├── blender_sator_addon.py        # Add-on Blender (Sator Crystal D_3d + OmniF_p Metamaterial)
-├── ZENODO_PAPER.md               # Artigo científico v2.2 com Glossário Completo de Notação
-├── zenodo_metadata.json          # Metadados Zenodo v2.2.0
-├── SKILL.md                      # Manifesto da Skill v2.2
-└── install.sh / install.ps1      # Instaladores multi-IA
+│   └── test_sator_and_omni.py       # Suíte pytest (40 testes: teoremas, formas, LLL, FEA, TRT-LBM, ASE)
+├── studio/index.html                # Studio Pro v3.1 (Visualizador 3D + Brand + Lean 4)
+├── blender_sator_addon.py           # Add-on Blender v3.1 (Sator Crystal D_3d + OmniF_p Metamaterial)
+├── ZENODO_PAPER.md                  # Artigo científico v3.1 com Glossário Completo e Honesty Gate
+├── zenodo_metadata.json             # Metadados Zenodo v3.1.0
+├── SKILL.md                         # Manifesto da Skill v3.1
+└── install.sh / install.ps1         # Instaladores multi-IA
 ```
 
 ---
 
 ## Licença & Citação
 
-Distribuído sob licença **CC-BY 4.0** / Código aberto. Consulte [`ZENODO_PAPER.md`](ZENODO_PAPER.md) e [`zenodo_metadata.json`](zenodo_metadata.json) para citação acadêmica da versão **2.2.0**.
+Distribuído sob licença **CC-BY 4.0** / Código aberto. Consulte [`ZENODO_PAPER.md`](ZENODO_PAPER.md) e [`zenodo_metadata.json`](zenodo_metadata.json) para citação acadêmica da versão **3.1.0**.

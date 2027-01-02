@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "sator-tensor-engine"
-version = "3.0.0"
-description = "Universal shape-agnostic Korobov-Galois / Plastic-rho3 + LLL algebraic fields, 3D Icosahedral Quasicrystals, TPMS Gyroid, spectral/phononic modal analysis, CalculiX Timoshenko B31 buckling validation, and Lean 4 formal proofs over arbitrary prime finite fields F_p."
+version = "3.1.0"
+description = "Universal shape-agnostic Korobov-Galois / Plastic-rho3 + LLL algebraic fields, 3D Icosahedral Quasicrystals, TPMS Gyroid, spectral/phononic modal analysis, CalculiX Timoshenko B31, TRT-LBM 3D porous CFD, ASE/EMT HEA atomistics, Blender 5.2 studio showcase, and Lean 4 formal proofs over arbitrary prime finite fields F_p."
 readme = "README.md"
 requires-python = ">=3.10"
 license = "CC-BY-4.0"
@@ -18,6 +18,11 @@ dependencies = [
 dev = [
     "pytest>=8.0",
 ]
+multiphysics = [
+    "scipy>=1.11",
+    "matplotlib>=3.8",
+    "ase>=3.23",
+]
 
 [project.scripts]
 sator-engine = "sator_engine_pro:main"
@@ -27,7 +32,15 @@ omni-ccx = "calculix_timoshenko_audit:main"
 
 [tool.setuptools]
 package-dir = { "" = "scripts" }
-py-modules = ["sator_engine_pro", "omni_f23_engine", "fea_truss_benchmark", "calculix_timoshenko_audit"]
+py-modules = [
+    "sator_engine_pro",
+    "omni_f23_engine",
+    "fea_truss_benchmark",
+    "calculix_timoshenko_audit",
+    "cfd_lbm_porous_audit",
+    "atomistic_ase_emt_audit",
+    "export_heavy_sim_bundle",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

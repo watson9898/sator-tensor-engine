@@ -374,3 +374,35 @@ def test_fea_iso_mass_sphere_fcc_reduces_peak_stress_and_satisfies_equilibrium()
     assert res["omni_isotropy"] > 0.90
     assert res["peak_stress_reduction_vs_random_pct"] > 0.0
     assert res["stiffness_vs_random_pct"] >= -0.5
+
+
+def test_trt_lbm_3d_poiseuille_duct_validation():
+    """Fast smoke validation of the 3D TRT-LBM D3Q19 solver on a square duct."""
+    pytest.importorskip("matplotlib")
+    import cfd_lbm_porous_audit as cfd
+
+    # Small 12x12x8 duct for rapid CI execution (<0.5s)
+    solid = np.zeros((12, 12, 8), dtype=bool)
+    solid[0, :, :] = True
+    solid[-1, :, :] = True
+    solid[:, 0, :] = True
+    solid[:, -1, :] = True
+    sol = cfd.solve_trt_d3q19(solid, body_force_z=1e-4, nu=1.0 / 6.0, max_steps=160, tol=1e-4)
+    u_z_mean = float(np.mean(sol["uz"][~solid]))
+    mach_max = float(np.max(sol["umag"]) * math.sqrt(3.0))
+    flux_z = np.sum(sol["uz"], axis=(0, 1))
+    flux_err = 100.0 * float((np.max(flux_z) - np.min(flux_z)) / max(float(np.mean(flux_z)), 1e-12))
+    assert u_z_mean > 0.0
+    assert mach_max < 0.05
+    assert flux_err < 1.0
+
+
+def test_ase_emt_pbc_fcc_supercell_builder():
+    """Validates exact 12-neighbor periodic FCC adjacency in ASE supercell."""
+    pytest.importorskip("ase")
+    import atomistic_ase_emt_audit as md
+
+    atoms, adj, idx_int = md.build_pbc_fcc_supercell(n_rep=2)
+    assert len(atoms) == 32
+    assert all(len(nbrs) == 12 for nbrs in adj)
+    assert idx_int.shape == (32, 3)

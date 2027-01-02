@@ -1,5 +1,5 @@
 {
-  "title": "Sator & OmniF_p Tensor Engine (v3.0): Redução LLL até F_1.000.003, Quasicristal Icosaédrico 6D, TPMS Gyroid, Espectro Fonônico e Validação em Vigas Timoshenko 3D (CalculiX 2.22) + Lean 4",
+  "title": "Sator & OmniF_p Tensor Engine (v3.1): Benchmark Multifísico (CalculiX B31, CFD TRT-LBM 3D, Física Atômica ASE/EMT n=50, Blender 5.2 PBR) + LLL até F_1.000.003 + Lean 4",
   "creators": [
     {
       "name": "Watson Vitor Lopes Ivo (watson9898)"
@@ -7,22 +7,22 @@
   ],
   "upload_type": "publication",
   "publication_type": "preprint",
-  "description": "Motor matemático determinístico v3.0.0 sobre corpos finitos primos arbitrários F_p (validado até F_1.000.003 via redução LLL: 4,71 milhões de vizinhos livres, 92,7% do teto de Hermite), acompanhado de glossário completo de notação, provas formais em Lean 4 (3 módulos, 0 sorry), 37 testes pytest e validação física em vigas Timoshenko 3D (B31, CalculiX 2.22, PLA iso-massa) + análise espectral/fonônica.",
+  "description": "Motor matemático determinístico v3.1.0 sobre corpos finitos primos arbitrários F_p (LLL até F_1.000.003: 4,71 milhões de vizinhos livres, 92,7% Hermite), com provas formais em Lean 4 (3 módulos, 0 sorry), 40 testes pytest, validação mecânica CalculiX 2.22 B31 (-15,68% von Mises), CFD em meios porosos 3D TRT-LBM D3Q19 (Quasicristal k_D S_v^2 = 0,5048; Gyroid 1,4% estagnação), física atômica bulk PBC em liga HEA Cu-Ni-Pd-Pt-Ag via ASE/EMT (n=50 controles: -37,71% RMSD elástico p=0,0196, -35,2% energia não-relaxada, supressão de pares Ag-Ag em ~81%), showcase fotorrealista Blender 5.2.3 e 3 vídeos científicos em MP4.",
   "keywords": [
     "Prime Finite Fields",
     "LLL Lattice Reduction",
     "Icosahedral Quasicrystal",
     "TPMS Gyroid",
-    "Korobov Vectors",
-    "Plastic Constant",
+    "Lattice Boltzmann Method",
+    "Porous Media CFD",
+    "High-Entropy Alloys",
+    "Atomic Simulation Environment",
     "Timoshenko Beam FEA",
     "CalculiX",
-    "Phononic Bandgap",
     "Lean 4 Formal Verification",
-    "Warren-Cowley Short-Range Order",
-    "3D Printed Metamaterials"
+    "Warren-Cowley Short-Range Order"
   ],
   "license": "cc-by-4.0",
   "language": "por",
-  "version": "3.0.0"
+  "version": "3.1.0"
 }
