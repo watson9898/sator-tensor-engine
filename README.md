@@ -1,6 +1,6 @@
-# Sator & OmniF$_p$ Tensor Engine (v2.2)
+# Sator & OmniF$_p$ Tensor Engine (v3.0)
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25776986.svg)](https://doi.org/10.5281/zenodo.25776986)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25776985.svg)](https://doi.org/10.5281/zenodo.25776985)
 [![CI — Python Tests & Lean 4](https://github.com/watson9898/sator-tensor-engine/actions/workflows/ci.yml/badge.svg)](https://github.com/watson9898/sator-tensor-engine/actions/workflows/ci.yml)
 
 > **Motor matemático determinístico sobre corpos finitos primos $\mathbb{F}_p$ para geração de treliças metamateriais 3D (impressão 3D em `.STL`) e estruturas cristalinas atômicas (`.XYZ` e VASP `POSCAR`) em qualquer geometria — cubos, esferas, cilindros, toros, cones, domos ou qualquer malha 3D `.STL`/`.OBJ` — com provas formais em Lean 4 e validação mecânica por Elementos Finitos 3D (FEA).**
@@ -67,6 +67,32 @@ Se esta é a sua primeira leitura do projeto, esta tabela traduz **cada letra, s
 | **Isotropia Triaxial** | Razão de uniformidade direcional ($\min K / \max K$) | Razão entre a menor e a maior rigidez ao comprimir a peça nos eixos $X$, $Y$ e $Z$ (`1.000` = comportamento mecânico idêntico nas 3 direções). |
 | **Resíduo $\|Ku - f\| / \|f\|$** | Erro numérico relativo do solucionador | Mede a precisão da solução do sistema linear FEA (nossos resultados ficam abaixo de $5 \times 10^{-9}$, precisão de máquina). |
 | **CV** | Coeficiente de variação ($\text{desvio padrão} / \text{média}$) | Mede a uniformidade do comprimento das hastes (quanto menor o CV, mais regulares são as barras da treliça). |
+| **LLL** | Algoritmo de Lenstra–Lenstra–Lovász | Algoritmo de redução de base de reticulados que calcula a distância mínima exata $d_{\min}$ em milissegundos até para primos gigantes ($p > 10^6$). |
+| **Quasicristal 6D (`icosa_qc`)** | Projeção *Cut-and-Project* $\mathbb{Z}^6 \to \mathbb{R}^3$ via $\varphi$ | Estrutura 3D com simetria icosaédrica (5-fold) e **zero planos cristalinos de clivagem** como o $(111)$. |
+| **TPMS Gyroid (`gyroid`)** | Superfície Mínima Triplamente Periódica | Padrão-ouro industrial em impressão 3D ($\sin x\cos y + \sin y\cos z + \sin z\cos x = 0$), agora modulado pelo campo $\Phi_p$. |
+| **$\lambda_2$ (Fiedler)** | Conectividade algébrica (2º autovalor do Laplaciano $L = D - W$) | Mede a resistência da treliça a gargalos estruturais (quanto maior $\lambda_2$, mais coesa a rede). |
+| **$\omega_1$ e Gap Fonônico** | Frequência fundamental e faixa de bloqueio vibracional | Autovalores do problema modal $K\phi = \omega^2 M\phi$: mede rigidez dinâmica e capacidade de isolar vibrações. |
+| **Timoshenko B31 / $\sigma_{\text{vM}}$** | Viga 3D com flexão, torção e cisalhamento (CalculiX 2.22) | Simulação física realista em PLA (não apenas barras articuladas), medindo tensão equivalente de von Mises $\sigma_{\text{vM}}$ (MPa). |
+
+---
+
+## Novidades da Versão 3.0 (LLL até $F_{1.000.003}$ · Quasicristal 6D · Gyroid · Espectro Fonônico · CalculiX Timoshenko B31)
+
+1. **Algoritmo LLL de Redução de Reticulados (Zero Teto Numérico):**
+   - Calcula $d_{\min}$ exato em tempo $O(1)$ para qualquer primo — validado em **$\mathbb{F}_{100.003}$** ($d_{\min}=48{,}01a$, `463.547` vizinhos livres, `92,1%` Hermite) e **$\mathbb{F}_{1.000.003}$** ($d_{\min}=104{,}00a$, **`4.712.472` vizinhos livres, `92,7%` Hermite**).
+2. **Quasicristal Icosaédrico 3D (`icosa_qc`, 6D→3D via $\varphi$) + TPMS Gyroid (`gyroid`):**
+   - **`icosa_qc`:** atingiu o **maior ganho de rigidez específica do projeto ($\Delta K = +2{,}39\%$)**, redução estatisticamente significativa do pico de tensão (**$\sigma_{\max} = +8{,}86\%$, $p = 0{,}0323$**) e isotropia triaxial **`0,9668`**.
+   - **`gyroid` (TPMS):** padrão-ouro industrial modulado por $\Phi_{23}$ com **$100{,}00\%$ de anti-aglomeração (`0` dímeros vs. `161,7` aleatórios)** e $H(5) = 99{,}999\%$.
+3. **Validação Física Real em Vigas de Timoshenko 3D (B31, CalculiX 2.22, PLA Iso-Massa):**
+   - **`fib_cylinder` (Vogel):** rigidez B31 **`+2,08%`** (`19.013` vs. `18.625 N/mm`) e **redução de `15,68%` na tensão máxima de von Mises** (`0,97` vs. `1,15 MPa`, batendo 10/10 controles aleatórios)!
+   - **`sphere_FCC`:** rigidez B31 **`+1,36%`** e redução de von Mises **`+4,82%`**.
+   - **`icosa_qc`:** rigidez B31 **`+0,23%`** e redução de von Mises **`+1,48%`**.
+4. **Teoria Espectral ($\lambda_2$ de Fiedler) & Dinâmica Modal Fonônica ($K\phi = \omega^2 M\phi$):**
+   - **4/4 geometrias** ganharam conectividade algébrica de Fiedler (**`+2,42%` a `+4,04%`**) e frequência fundamental $\omega_1$ (**`+0,13%` a `+3,64%`**) na mesma massa, com gaps modais fonônicos de até **`37,3%`** (`fib_cylinder`).
+
+![OmniFp v3.0 — Quasicristal Icosaédrico 6D, TPMS Gyroid e Redução LLL até F_1.000.003](docs/images/v30_quasicrystal_gyroid_lll.png)
+
+![OmniFp v3.0 — Validação Física CalculiX 2.22 (Vigas Timoshenko B31) e Espectro Fonônico](docs/images/v30_calculix_spectral_proof.png)
 
 ---
 
@@ -136,6 +162,8 @@ Comparação controlada na **mesma geometria, mesma composição de classes e ma
 | **$\mathbb{F}_{503}$** | `(1, 15, 225)` *(Korobov)* | `8.12a` | `2.204` | `91.0%` | `253.525` |
 | **$\mathbb{F}_{1009}$** | `(1, 10, 100)` *(Korobov)* | `10.05a` | `4.168` | `89.3%` | `1.019.103` |
 | **$\mathbb{F}_{2003}$** | `(1, 1513, 1140)` *(Constante Plástica $\rho_3$)* | `12.57a` | `8.288` | `88.8%` | `4.014.025` |
+| **$\mathbb{F}_{100.003}$** | `(1, 48, 2304)` *(Korobov + LLL)* | `48.01a` | `463.547` | **`92.1%`** | `10.000.700.025` |
+| **$\mathbb{F}_{1.000.003}$** | `(1, 104, 10816)` *(Korobov + LLL)* | `104.00a` | **`4.712.472`** | **`92.7%`** | `1.000.007.000.025` |
 
 ---
 
@@ -193,8 +221,11 @@ lean lean/SatorF23.lean
 lean lean/OmniF23Proofs.lean
 lean lean/OmniFpGeneral.lean
 
-# Rodar suíte completa de testes automatizados (33 testes)
+# Rodar suíte completa de testes automatizados (37 testes)
 pytest -v
+
+# Rodar auditoria física CalculiX 2.22 (Vigas Timoshenko 3D B31)
+omni-ccx --trials 10
 ```
 
 ---

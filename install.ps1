@@ -1,5 +1,5 @@
-﻿# Sator & OmniFp Tensor Engine v2.2 — Instalador Multi-IA (Windows PowerShell)
-# Instala a skill sator-tensor-engine v2.2 em Antigravity, Claude Code, Codex, Cursor, Gemini CLI e Cline.
+﻿# Sator & OmniFp Tensor Engine v3.0 — Instalador Multi-IA (Windows PowerShell)
+# Instala a skill sator-tensor-engine v3.0 em Antigravity, Claude Code, Codex, Cursor, Gemini CLI e Cline.
 
 $ErrorActionPreference = "Stop"
 $scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
@@ -14,7 +14,7 @@ $targets = @(
     @{ Name = "Cline";                Path = Join-Path $homeDir ".cline\skills\sator-tensor-engine" }
 )
 
-Write-Host "=== Sator & OmniFp Tensor Engine v2.2 — Instalador Multi-IA ===" -ForegroundColor Cyan
+Write-Host "=== Sator & OmniFp Tensor Engine v3.0 — Instalador Multi-IA ===" -ForegroundColor Cyan
 $count = 0
 
 foreach ($t in $targets) {
@@ -26,12 +26,13 @@ foreach ($t in $targets) {
         Copy-Item (Join-Path $scriptDir "scripts\sator_engine_pro.py") (Join-Path $t.Path "scripts\sator_engine_pro.py") -Force
         Copy-Item (Join-Path $scriptDir "scripts\omni_f23_engine.py") (Join-Path $t.Path "scripts\omni_f23_engine.py") -Force
         Copy-Item (Join-Path $scriptDir "scripts\fea_truss_benchmark.py") (Join-Path $t.Path "scripts\fea_truss_benchmark.py") -Force
+        Copy-Item (Join-Path $scriptDir "scripts\calculix_timoshenko_audit.py") (Join-Path $t.Path "scripts\calculix_timoshenko_audit.py") -Force
         Copy-Item (Join-Path $scriptDir "lean\SatorF23.lean") (Join-Path $t.Path "lean\SatorF23.lean") -Force
         Copy-Item (Join-Path $scriptDir "lean\OmniF23Proofs.lean") (Join-Path $t.Path "lean\OmniF23Proofs.lean") -Force
         Copy-Item (Join-Path $scriptDir "lean\OmniFpGeneral.lean") (Join-Path $t.Path "lean\OmniFpGeneral.lean") -Force
-        Write-Host "[OK] Instalado v2.2 em $($t.Name): $($t.Path)" -ForegroundColor Green
+        Write-Host "[OK] Instalado v3.0 em $($t.Name): $($t.Path)" -ForegroundColor Green
         $count++
     }
 }
 
-Write-Host "`nConcluido! Skill v2.2 instalada em $count ecossistema(s) de IA." -ForegroundColor Cyan
+Write-Host "`nConcluido! Skill v3.0 instalada em $count ecossistema(s) de IA." -ForegroundColor Cyan

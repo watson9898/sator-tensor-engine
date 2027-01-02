@@ -1,5 +1,5 @@
 {
-  "title": "Sator & OmniF_p Tensor Engine (v2.2): Campos Lineares de Korobov-Galois, Compressão Geométrica de Fibonacci/rho_3 e Adaptador Universal de Malhas sobre Corpos Finitos Primos F_p — Verificação Formal em Lean 4 e Validação FEA 3D",
+  "title": "Sator & OmniF_p Tensor Engine (v3.0): Redução LLL até F_1.000.003, Quasicristal Icosaédrico 6D, TPMS Gyroid, Espectro Fonônico e Validação em Vigas Timoshenko 3D (CalculiX 2.22) + Lean 4",
   "creators": [
     {
       "name": "Watson Vitor Lopes Ivo (watson9898)"
@@ -7,22 +7,22 @@
   ],
   "upload_type": "publication",
   "publication_type": "preprint",
-  "description": "Motor matemático determinístico (v2.2.0) sobre corpos finitos primos arbitrários F_p (p >= 5, validado até F_2003 e N > 12.000 nós), com glossário completo de notação matemática, provas formais paramétricas verificadas em Lean 4 (3 módulos, 0 erros, 0 sorry) e validação mecânica por Elementos Finitos 3D (FEA, Ku = f, resíduo < 5e-9). Inclui redes cristalinas SC/BCC/FCC, sólidos implícitos (SDF), estruturas curvas com compressão de Fibonacci/Pi e Constante Plástica rho_3 (esfera comprimida, esfera volumétrica rho_3, cilindro conformal de Vogel, elipsoide e toro equal-area pelo Jacobiano exato) e adaptador universal para qualquer malha 3D fechada (.STL/.OBJ) em numpy puro.",
+  "description": "Motor matemático determinístico v3.0.0 sobre corpos finitos primos arbitrários F_p (validado até F_1.000.003 via redução LLL: 4,71 milhões de vizinhos livres, 92,7% do teto de Hermite), acompanhado de glossário completo de notação, provas formais em Lean 4 (3 módulos, 0 sorry), 37 testes pytest e validação física em vigas Timoshenko 3D (B31, CalculiX 2.22, PLA iso-massa) + análise espectral/fonônica.",
   "keywords": [
     "Prime Finite Fields",
+    "LLL Lattice Reduction",
+    "Icosahedral Quasicrystal",
+    "TPMS Gyroid",
     "Korobov Vectors",
     "Plastic Constant",
-    "Vogel Spiral",
-    "Bisymmetric Tensors",
-    "Crystallographic Symmetry D3d",
+    "Timoshenko Beam FEA",
+    "CalculiX",
+    "Phononic Bandgap",
     "Lean 4 Formal Verification",
-    "Parity Obstruction Theorem",
     "Warren-Cowley Short-Range Order",
-    "Finite Element Analysis",
-    "3D Printed Metamaterials",
-    "Shannon Entropy"
+    "3D Printed Metamaterials"
   ],
   "license": "cc-by-4.0",
   "language": "por",
-  "version": "2.2.0"
+  "version": "3.0.0"
 }

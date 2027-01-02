@@ -156,6 +156,8 @@ def test_korobov_f23_6_class_sc_zero_self_bonds():
     [
         ("sphere", "FCC", 4.2, 5),
         ("fib_sphere", "FCC", 3.7, 5),
+        ("icosa_qc", "FCC", 3.0, 5),
+        ("gyroid", "FCC", 4.0, 5),
         ("plastic_sphere", "FCC", 3.7, 5),
         ("fib_cylinder", "BCC", 3.6, 5),
         ("fib_ellipsoid", "FCC", 3.8, 5),
@@ -317,6 +319,24 @@ def test_arbitrary_closed_stl_mesh_adapter(tmp_path):
             f.write(struct.pack("<12fH", *n, *v0, *v1, *v2, 0))
     with pytest.raises(ValueError, match="watertight"):
         omni.sdf_from_mesh_file(stl_open, target_radius=3.0)
+
+
+def test_lll_giant_prime_one_million():
+    vec = omni.korobov_vector_for_prime(1000003)
+    ball = omni.verify_exclusion_ball(1000003, vec=vec)
+    assert float(ball["d_min"]) >= 100.0
+    assert float(ball["hermite_ratio_pct"]) > 90.0
+    assert int(ball["free_neighbors"]) > 4_000_000
+
+
+def test_spectral_fiedler_and_phononic_modal_spectrum():
+    st = omni.build_by_shape_name("icosa_qc", radius=2.6, k_classes=5)
+    edges = fea.extract_edges(st.adj)
+    _, areas, _ = fea.strut_areas_from_classes(st.coords, edges, st.classes_k, st.k_classes)
+    sp = fea.spectral_and_modal_analysis(st.coords, edges, areas)
+    assert sp["fiedler_lambda2"] > 0.0
+    assert sp["omega_1"] > 0.0
+    assert sp["omega_max"] > sp["omega_1"]
 
 
 def test_fea_analytical_single_bar_exact():

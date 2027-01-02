@@ -220,6 +220,85 @@ def solve_uniaxial_compression_fea(
     }
 
 
+def spectral_and_modal_analysis(
+    coords: np.ndarray,
+    edges: np.ndarray,
+    areas: np.ndarray,
+    youngs_modulus: float = 1000.0,
+    density: float = 1.0,
+) -> Dict[str, float]:
+    """
+    Computes:
+      1. Weighted Graph Laplacian Fiedler algebraic connectivity (lambda_2) with weights w_e = A_e / L_e
+         (measures structural bottleneck resilience across the truss graph).
+      2. Phononic / Vibrational Modal Spectrum via the exact generalized eigenvalue problem
+         K phi = omega^2 M phi (lumped consistent nodal mass from strut volumes), extracting the
+         fundamental elastic mode omega_1 and maximum relative phononic frequency gap
+         (max (omega_{i+1} - omega_i) / omega_i in the upper optical band).
+    """
+    n = len(coords)
+    p0 = coords[edges[:, 0]]
+    p1 = coords[edges[:, 1]]
+    vec = p1 - p0
+    lengths = np.linalg.norm(vec, axis=1)
+    valid = lengths >= 1e-12
+    e_v = edges[valid]
+    L_v = lengths[valid]
+    A_v = areas[valid]
+    d_v = vec[valid] / L_v[:, None]
+
+    # 1. Weighted Graph Laplacian L = D - W (N x N)
+    w_e = A_v / L_v
+    L_mat = np.zeros((n, n), dtype=np.float64)
+    for (i, j), w in zip(e_v, w_e):
+        L_mat[i, i] += w
+        L_mat[j, j] += w
+        L_mat[i, j] -= w
+        L_mat[j, i] -= w
+    lap_eigs = np.linalg.eigvalsh(L_mat)
+    fiedler_l2 = float(lap_eigs[1]) if len(lap_eigs) > 1 else 0.0
+
+    # 2. Lumped mass matrix M and normalized dynamic matrix D = M^{-1/2} K M^{-1/2}
+    ndof = 3 * n
+    nodal_mass = np.zeros(n, dtype=np.float64)
+    elem_mass = density * A_v * L_v
+    for (i, j), m_e in zip(e_v, elem_mass):
+        nodal_mass[i] += 0.5 * m_e
+        nodal_mass[j] += 0.5 * m_e
+    inv_sqrt_m = 1.0 / np.sqrt(np.maximum(np.repeat(nodal_mass, 3), 1e-12))
+
+    # Assemble dense dynamic matrix for modal spectrum (fast for N <= 600)
+    K_mat = np.zeros((ndof, ndof), dtype=np.float64)
+    k_s = youngs_modulus * A_v / L_v
+    for (i, j), ks, d in zip(e_v, k_s, d_v):
+        ke = ks * np.outer(d, d)
+        i3, j3 = 3 * i, 3 * j
+        K_mat[i3:i3 + 3, i3:i3 + 3] += ke
+        K_mat[j3:j3 + 3, j3:j3 + 3] += ke
+        K_mat[i3:i3 + 3, j3:j3 + 3] -= ke
+        K_mat[j3:j3 + 3, i3:i3 + 3] -= ke
+
+    dyn = (K_mat * inv_sqrt_m[:, None]) * inv_sqrt_m[None, :]
+    eigs = np.linalg.eigvalsh(dyn)
+    # Skip the 6 rigid-body zero modes
+    pos = eigs[eigs > 1e-6]
+    omegas = np.sqrt(pos) if len(pos) > 0 else np.array([0.0])
+    omega_1 = float(omegas[0])
+    omega_max = float(omegas[-1])
+    if len(omegas) > 10:
+        rel_gaps = np.diff(omegas) / np.maximum(omegas[:-1], 1e-9)
+        max_gap_pct = 100.0 * float(np.max(rel_gaps))
+    else:
+        max_gap_pct = 0.0
+
+    return {
+        "fiedler_lambda2": round(fiedler_l2, 5),
+        "omega_1": round(omega_1, 4),
+        "omega_max": round(omega_max, 4),
+        "max_modal_gap_pct": round(max_gap_pct, 2),
+    }
+
+
 def evaluate_triaxial_fea(
     coords: np.ndarray,
     edges: np.ndarray,
@@ -323,6 +402,7 @@ def run_fea_suite(as_json: bool = False, random_trials: int = 30) -> List[Dict[s
     suite = [
         omni.build_by_shape_name("sphere", lattice="FCC", radius=2.8, k_classes=5),
         omni.build_by_shape_name("fib_sphere", radius=3.0, k_classes=5),
+        omni.build_by_shape_name("icosa_qc", radius=2.9, k_classes=5),
         omni.build_by_shape_name("plastic_sphere", radius=3.0, k_classes=5),
         omni.build_by_shape_name("fib_cylinder", radius=3.2, k_classes=5),
         omni.build_by_shape_name("cylinder", lattice="FCC", radius=3.0, k_classes=5),

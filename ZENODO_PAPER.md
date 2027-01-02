@@ -1,8 +1,8 @@
 # Campos Lineares de Korobov–Galois, Compressão Geométrica de Fibonacci/$\rho_3$ e Tensores Bissimétricos $D_{3d}$ sobre Corpos Finitos Primos $\mathbb{F}_p$: Verificação Formal em Lean 4 e Validação Mecânica FEA 3D
 
 **Autor:** Watson Vitor Lopes Ivo (`watson9898`, Pesquisador Independente, Pouso Alegre, MG, Brasil — https://github.com/watson9898/sator-tensor-engine)  
-**DOI Zenodo:** https://doi.org/10.5281/zenodo.25776986 (Concept DOI: `10.5281/zenodo.25776985`)  
-**Versão:** 2.2.0 (Preprint Metodológico · Provas Formais Paramétricas em Lean 4 · Validação FEA 3D)  
+**DOI Zenodo:** https://doi.org/10.5281/zenodo.25776985 *(Concept DOI — resolve sempre para a versão mais recente; v2.2: `25904414`, v2.1: `25776986`)*  
+**Versão:** 3.0.0 (LLL até $\mathbb{F}_{1.000.003}$ · Quasicristal 6D · Gyroid TPMS · Espectro Fonônico · CalculiX 2.22 Timoshenko B31 · Lean 4)  
 **Áreas:** Matemática Discreta · Teoria dos Números ($\mathbb{F}_p$) · Verificação Formal (Lean 4) · Metamateriais 3D · Mecânica Estrutural (Elementos Finitos)  
 **Palavras-chave:** Corpos Finitos Primos $\mathbb{F}_p$; Vetores de Korobov; Constante Plástica $\rho_3$; Espiral de Vogel; Tensores Bissimétricos; Grupo Cristalográfico $D_{3d}$; Obstrução de Paridade; Verificação Formal Lean 4; Entropia de Shannon; Ordem de Curto Alcance de Warren–Cowley; Análise por Elementos Finitos (FEA).
 
@@ -40,6 +40,10 @@ Para garantir leitura autocontida desde o primeiro contato, toda letra, símbolo
 | **$K/M$** | Rigidez específica | Rigidez axial efetiva dividida pela massa total da peça (usada em comparações de massa idêntica). |
 | **$\sigma_{\max}$** | Tensão axial máxima | Maior tensão mecânica (em módulo) entre todas as hastes sob compressão uniaxial. |
 | **CV** | Coeficiente de variação | Razão entre desvio padrão e média dos comprimentos das hastes (mede regularidade geométrica). |
+| **LLL** | Algoritmo Lenstra–Lenstra–Lovász | Redução de base de reticulados em tempo polinomial para cálculo exato de $d_{\min}$ até $p > 10^6$. |
+| **$\lambda_2$ (Fiedler)** | Conectividade algébrica | 2º menor autovalor do Laplaciano ponderado $L = D - W$; mede ausência de gargalos na treliça. |
+| **$\omega_1$ / Gap Fonônico** | Frequência fundamental e gap modal | Solução do problema generalizado de vibração $K\phi = \omega^2 M\phi$ (dinâmica de ondas elásticas). |
+| **B31 / $\sigma_{\text{vM}}$** | Viga de Timoshenko 3D / Tensão de von Mises | Elemento de viga 3D com flexão, torção e cisalhamento no CalculiX 2.22 (PLA, massa idêntica). |
 
 ---
 
@@ -140,6 +144,24 @@ Comparação linear-elástica ($Ku = f$, compressão triaxial X/Y/Z a $1\%$ de d
 
 ![Escalabilidade Sem Teto Numérico até F_2003](docs/images/v22_hermite_scaling_proof.png)
 
+### 4.3 Avanços v3.0: Redução LLL até $\mathbb{F}_{1.000.003}$, Quasicristal 6D, Gyroid TPMS, Espectro Fonônico e CalculiX 2.22 (Vigas Timoshenko B31)
+
+1. **Redução LLL Exata em Primos Gigantes:** $\mathbb{F}_{100.003}$ atinge $d_{\min} = 48{,}01a$ (`463.547` vizinhos livres, `92,1%` Hermite) e **$\mathbb{F}_{1.000.003}$** atinge $d_{\min} = 104{,}00a$ (**`4.712.472` vizinhos livres, `92,7%` Hermite**) em milissegundos.
+2. **Quasicristal Icosaédrico 3D (`icosa_qc`, $\mathbb{Z}^6 \to \mathbb{R}^3$ via $\varphi$):** sem planos $(111)$, alcança **$\Delta K = +2{,}39\%$**, redução de pico de tensão **$\sigma_{\max} = +8{,}86\%$ ($p = 0{,}0323$)** e isotropia **`0,9668`**.
+3. **TPMS Gyroid (`gyroid`) modulado por $\Phi_{23}$:** 411 nós, $H(5) = 99{,}999\%$ e **`100,00%` de anti-aglomeração (`0` dímeros vs. `161,7` aleatórios)**.
+4. **Teoria Espectral ($\lambda_2$ de Fiedler) & Dinâmica Modal ($K\phi = \omega^2 M\phi$):** 4/4 geometrias ganham conectividade algébrica (**`+2,42%` a `+4,04%`**) e frequência fundamental $\omega_1$ (**`+0,13%` a `+3,64%`**), com gaps fonônicos de até **`37,3%`** (`fib_cylinder`).
+5. **Validação Física Real no CalculiX 2.22 (Vigas Timoshenko 3D B31 em PLA, Massa Idêntica, $n = 10$ controles):**
+
+| Geometria (Vigas B31 · PLA) | Nós / Vigas | Rigidez B31 (Nosso vs. Aleatório) | Ganho $\Delta K$ | Tensão von Mises $\sigma_{\text{vM}}$ (MPa) | Redução $\Delta\sigma_{\text{vM}}$ |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **Cilindro Vogel (`fib_cylinder`)** | 182 / 1.050 | `19.013,2` vs `18.625,2 N/mm` | **`+2,08%`** | **`0,97` vs `1,15 MPa`** | **`+15,68%`** *(10/10)* |
+| **Esfera FCC (`sphere_FCC`)** | 321 / 1.548 | `21.321,6` vs `21.036,0 N/mm` | **`+1,36%`** | `1,19` vs `1,25 MPa` | **`+4,82%`** |
+| **Quasicristal 6D (`icosa_qc`)** | 183 / 1.035 | `16.815,7` vs `16.777,4 N/mm` | **`+0,23%`** | `1,65` vs `1,68 MPa` | **`+1,48%`** |
+
+![Avanços Matemáticos v3.0: Quasicristal 6D, Gyroid TPMS e LLL até F_1.000.003](docs/images/v30_quasicrystal_gyroid_lll.png)
+
+![Prova Física Avançada v3.0: CalculiX 2.22 Timoshenko B31 e Espectro Fonônico](docs/images/v30_calculix_spectral_proof.png)
+
 ---
 
 ## 5. Conexões com Problemas Fundamentais da Matemática
@@ -154,5 +176,6 @@ Com transparência metodológica, situamos o motor frente a problemas clássicos
 ## 6. Reprodutibilidade e Referências
 
 - **Provas Lean 4 (0 erros, 0 `sorry`):** `lean lean/SatorF23.lean && lean lean/OmniF23Proofs.lean && lean lean/OmniFpGeneral.lean`
-- **Pacote Python & Testes (33/33):** `pip install -e ".[dev]" && pytest -v`
+- **Pacote Python & Testes (37/37):** `pip install -e ".[dev]" && pytest -v`
+- **Auditoria CalculiX 2.22 (Timoshenko B31):** `omni-ccx --trials 10`
 - **Referências:** Korobov (1959); Cowley (1950); Shannon (1948); Vogel (1979); Conway & Sloane (1999); Moura & Ullrich (2021).

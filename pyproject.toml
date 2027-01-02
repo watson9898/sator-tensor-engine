@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "sator-tensor-engine"
-version = "2.2.0"
-description = "Universal shape-agnostic Korobov-Galois / Plastic-rho3 algebraic fields and bisymmetric D_3d tensors over arbitrary prime finite fields F_p, with Lean 4 formal verification and 3D truss FEA."
+version = "3.0.0"
+description = "Universal shape-agnostic Korobov-Galois / Plastic-rho3 + LLL algebraic fields, 3D Icosahedral Quasicrystals, TPMS Gyroid, spectral/phononic modal analysis, CalculiX Timoshenko B31 buckling validation, and Lean 4 formal proofs over arbitrary prime finite fields F_p."
 readme = "README.md"
 requires-python = ">=3.10"
 license = "CC-BY-4.0"
@@ -23,10 +23,11 @@ dev = [
 sator-engine = "sator_engine_pro:main"
 omni-fp = "omni_f23_engine:main"
 omni-fea = "fea_truss_benchmark:main"
+omni-ccx = "calculix_timoshenko_audit:main"
 
 [tool.setuptools]
 package-dir = { "" = "scripts" }
-py-modules = ["sator_engine_pro", "omni_f23_engine", "fea_truss_benchmark"]
+py-modules = ["sator_engine_pro", "omni_f23_engine", "fea_truss_benchmark", "calculix_timoshenko_audit"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

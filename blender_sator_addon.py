@@ -1,7 +1,7 @@
 bl_info = {
     "name": "Sator & OmniFp Tensor Metamaterial Generator (F_p)",
     "author": "watson9898 (Sator Tensor Engine)",
-    "version": (2, 2, 0),
+    "version": (3, 0, 0),
     "blender": (3, 6, 0),
     "location": "View3D > Add > Mesh > Sator / OmniFp",
     "description": (
@@ -293,7 +293,7 @@ def _sample_lattice_pure(shape, lattice, radius, diffeo_n):
 
 class MESH_OT_add_omni_metamaterial(bpy.types.Operator):
     bl_idname = "mesh.add_omni_metamaterial"
-    bl_label = "OmniF_p Universal Metamaterial (v2.2)"
+    bl_label = "OmniF_p Universal Metamaterial (v3.0)"
     bl_options = {'REGISTER', 'UNDO'}
 
     shape: EnumProperty(
