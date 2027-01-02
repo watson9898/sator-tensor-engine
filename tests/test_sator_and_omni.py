@@ -118,9 +118,17 @@ def test_korobov_f23_exclusion_ball_92_neighbors():
 
 def test_hybrid_plastic_rho3_improves_f233_packing():
     vec = omni.korobov_vector_for_prime(233)
-    ball = omni.verify_exclusion_ball(233, vec=vec, max_r=8)
+    # Regression check: default max_r=None must auto-scale beyond r=4 without silent truncation
+    ball = omni.verify_exclusion_ball(233, vec=vec)
     assert float(ball["hermite_ratio_pct"]) > 92.0
     assert int(ball["free_neighbors"]) >= 1000
+
+
+def test_sator_v1_rejects_non_prime_fail_closed():
+    with pytest.raises(ValueError):
+        sator.orbits_from_key("PompeiiSator", p=4)
+    with pytest.raises(ValueError):
+        sator.SatorEngine(sator.SATOR_ORBITS_23, p=15)
 
 
 def test_korobov_f23_simultaneous_zero_dimers_sc_bcc_fcc():
@@ -148,6 +156,9 @@ def test_korobov_f23_6_class_sc_zero_self_bonds():
     [
         ("sphere", "FCC", 4.2, 5),
         ("fib_sphere", "FCC", 3.7, 5),
+        ("plastic_sphere", "FCC", 3.7, 5),
+        ("fib_cylinder", "BCC", 3.6, 5),
+        ("fib_ellipsoid", "FCC", 3.8, 5),
         ("cylinder", "BCC", 4.0, 5),
         ("torus", "SC", 4.2, 6),
         ("fib_torus", "SC", 4.2, 6),
@@ -251,6 +262,62 @@ def test_omni_exporters_xyz_poscar_obj_solid_stl_and_base_plate(tmp_path):
 # =============================================================================
 # 5. 3D DIRECT-STIFFNESS FEA PHYSICS BENCHMARK VALIDATION
 # =============================================================================
+
+def test_fib_torus_equal_area_jacobian_low_strut_distortion():
+    coords, _, _, adj = omni.build_fibonacci_torus(major_r=4.2, minor_r=1.76, n_pts=180)
+    lens = [
+        float(np.linalg.norm(coords[i] - coords[j]))
+        for i, nbrs in enumerate(adj)
+        for j in nbrs
+        if j > i
+    ]
+    cv = float(np.std(lens) / np.mean(lens))
+    assert cv < 0.17, f"Expected equal-area torus strut CV < 0.17, got {cv:.4f}"
+
+
+def test_arbitrary_closed_stl_mesh_adapter(tmp_path):
+    """Generates a closed binary STL box, loads it as an arbitrary mesh, and fills with OmniFp FCC."""
+    stl_in = str(tmp_path / "box.stl")
+    # Closed unit cube [-1, 1]^3 (12 outward-oriented triangles)
+    v = np.array([
+        [-1, -1, -1], [ 1, -1, -1], [ 1,  1, -1], [-1,  1, -1],
+        [-1, -1,  1], [ 1, -1,  1], [ 1,  1,  1], [-1,  1,  1],
+    ], dtype=np.float32)
+    faces = [
+        (0, 2, 1), (0, 3, 2), (4, 5, 6), (4, 6, 7),
+        (0, 1, 5), (0, 5, 4), (2, 3, 7), (2, 7, 6),
+        (1, 2, 6), (1, 6, 5), (3, 0, 4), (3, 4, 7),
+    ]
+    with open(stl_in, "wb") as f:
+        f.write(b"unit_box".ljust(80, b"\x00"))
+        f.write(struct.pack("<I", len(faces)))
+        for a, b, c in faces:
+            v0, v1, v2 = v[a], v[b], v[c]
+            n = np.cross(v1 - v0, v2 - v0)
+            n = n / np.linalg.norm(n)
+            f.write(struct.pack("<12fH", *n, *v0, *v1, *v2, 0))
+
+    st = omni.build_by_shape_name("mesh", lattice="FCC", radius=3.0, k_classes=5, mesh_file=stl_in)
+    rep = omni.structure_report(st, compare_random_trials=6)
+    assert rep["nodes"] >= 100
+    assert rep["min_degree"] >= 2
+    assert rep["entropy_fp_pct"] >= 99.0
+    assert rep["fp_self_bonds"] == 0
+    assert rep["anti_clustering_pct"] > 70.0
+
+    # Fail-closed check: open (non-watertight) mesh must raise ValueError
+    stl_open = str(tmp_path / "open_box.stl")
+    with open(stl_open, "wb") as f:
+        f.write(b"open_box".ljust(80, b"\x00"))
+        f.write(struct.pack("<I", len(faces) - 2))
+        for a, b, c in faces[:-2]:
+            v0, v1, v2 = v[a], v[b], v[c]
+            n = np.cross(v1 - v0, v2 - v0)
+            n = n / np.linalg.norm(n)
+            f.write(struct.pack("<12fH", *n, *v0, *v1, *v2, 0))
+    with pytest.raises(ValueError, match="watertight"):
+        omni.sdf_from_mesh_file(stl_open, target_radius=3.0)
+
 
 def test_fea_analytical_single_bar_exact():
     """Verifies K_eff == E * A / L and sigma == E * strain on a single vertical bar."""

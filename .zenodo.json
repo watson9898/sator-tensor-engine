@@ -1,29 +1,29 @@
 {
-  "title": "Sator & OmniF_p Tensor Engine (v2.1): Universal Shape-Agnostic Korobov-Galois and Plastic-Constant Fields over Arbitrary Prime Finite Fields F_p — Parametric Lean 4 Verification and 3D Truss FEA Validation",
+  "title": "Sator & OmniF_p Tensor Engine (v2.2): Campos Lineares de Korobov-Galois, Compressão Geométrica de Fibonacci/rho_3 e Adaptador Universal de Malhas sobre Corpos Finitos Primos F_p — Verificação Formal em Lean 4 e Validação FEA 3D (n=30)",
   "creators": [
     {
-      "name": "watson9898"
+      "name": "Watson Vitor Lopes Ivo (watson9898)"
     }
   ],
   "upload_type": "software",
-  "description": "<h3>O que é</h3><p>O <strong>Sator &amp; OmniF_p Tensor Engine (v2.1)</strong> é uma arquitetura algébrica e motor computacional 100% determinístico sobre <strong>corpos finitos primos arbitrários F_p</strong> (p &ge; 5, sem teto numérico, validado até F_1009 e volumes N &gt; 12.000 nós). O projeto une matemática discreta, verificação formal por máquina em <strong>Lean 4</strong> (3 módulos sem erros nem <code>sorry</code>) e validação física mecânica via <strong>Elementos Finitos 3D (FEA, Ku = f)</strong>.</p><h3>Para que serve</h3><ul><li><strong>Metamateriais 3D imprimíveis (.STL binário sólido):</strong> gera treliças com hastes cilíndricas graduadas, poda topológica k-core de nós soltos e base plana opcional (<code>--base-plate</code>) em qualquer geometria 3D (esferas, esferas e toros conformais Fibonacci+&pi; sem efeito <em>staircasing</em>, cilindros, domos ocos, cones, elipsoides, cubos ou peças SDF). Em testes FEA 3D com <strong>massa idêntica</strong>, reduz o pico de tensão axial em até <strong>11,78%</strong> enquanto aumenta a rigidez específica em <strong>+1,0% a +1,7%</strong> frente a treliças aleatórias.</li><li><strong>Estruturas atômicas determinísticas (.XYZ / VASP POSCAR):</strong> gera nanocubos e nanopartículas reais nas redes de Bravais SC (Z=6), BCC (Z=8) e FCC (Z=12) com entropia garantida (&ge;99%) e controle determinístico de ordem de curto alcance (Warren-Cowley &alpha;_ii) para OVITO, VESTA, ASE, LAMMPS e potenciais neurais (MACE/CHGNet).</li><li><strong>Geração procedural e verificação formal:</strong> inclui Studio Web interativo v2.1, Blender Add-on v2.0, pacote instalável Python (<code>sator-engine</code>, <code>omni-fp</code>, <code>omni-fea</code>), 27 testes automatizados (<code>pytest</code>) e CI no GitHub Actions.</li></ul><h3>Base das nossas descobertas</h3><ol><li><strong>Bissimetria D_2 &rarr; D_3d e Invariante Universal:</strong> redução de núcleos 5&times;5 a 9 órbitas independentes com elevação harmônica 3D (simetria D_3d) e teorema &Sigma;_ciclo = s_0 + p(p+1) provado por indução para todo p em <code>lean/OmniFpGeneral.lean</code>.</li><li><strong>Teorema da Obstrução de Paridade (Lean 4):</strong> demonstração formal de que nenhum cubo ímpar com inversão espacial D_3d atinge 100% de uniformidade sobre um primo ímpar p.</li><li><strong>Campos Isotrópicos Korobov-Galois + Constante Plástica &rho;_3:</strong> substituição de tensores lamelares (1,1,1) por campos &Phi;_p(u,v,w) = (a_0 u + a_1 v + a_2 w + s_0) mod p, alcançando 94,0% do teto de Hermite em F_23 (d_min = 3a, 92 vizinhos livres e zero dímeros simultâneo em SC/BCC/FCC em <code>lean/OmniF23Proofs.lean</code>), 92,7% em F_233 via Constante Plástica &rho;_3 (x&sup3; = x + 1) e 89,3% em F_1009 (4.168 vizinhos livres).</li><li><strong>Desacoplamento Geométrico Universal (&ge;99% de entropia):</strong> combinação de SDF + poda k-core + cascas conformais Fibonacci+&pi; (ângulo áureo 2&pi;/&phi;&sup2;) + projeção de cota exata na fronteira (H/log2(k) &ge; 1 &minus; k&sup2;/(8N&sup2; ln k)) + 2-Opt incremental O(1), validada fisicamente em compressão uniaxial triaxial (FEA 3D, resíduo &lt; 4&times;10&minus;9).</li></ol>",
+  "description": "<h3>O que é</h3><p>O <strong>Sator &amp; OmniF_p Tensor Engine (v2.2)</strong> é um motor matemático 100% determinístico sobre <strong>corpos finitos primos arbitrários F_p</strong> (p &ge; 5, validado até F_2003 e volumes N &gt; 12.000 nós), com glossário completo de notação matemática, verificação formal por máquina em <strong>Lean 4</strong> (3 módulos, 0 erros, 0 <code>sorry</code>) e validação mecânica via <strong>Elementos Finitos 3D (FEA, Ku = f, n = 30 controles aleatórios)</strong>.</p><h3>Objetivo Direto — Para Que Serve na Prática</h3><ul><li><strong>Engenharia e Impressão 3D (.STL sólido com base plana):</strong> gera treliças graduadas prontas para fatiamento em qualquer geometria — cubos, esferas, cilindros conformais de Vogel (Fibonacci+&pi;), esferas comprimidas Fibonacci+&pi; e Plastic-&rho;_3, toros de área uniforme (Jacobiano exato, -37% de distorção), domos, cones ou <strong>qualquer malha fechada .STL/.OBJ externa</strong> (<code>--shape mesh</code>). Em FEA 3D de massa e composição idênticas (n=30 controles, resíduo &lt; 5&times;10&minus;9), todas as 6 geometrias superam a média aleatória em rigidez específica (+0,33% a +2,20%), e a esfera FCC reduz o pico de tensão axial em <strong>10,50% (p = 0,032)</strong>.</li><li><strong>Ciência dos Materiais e Ligas Atômicas (.XYZ / VASP POSCAR):</strong> gera nanocubos e nanopartículas reais SC (Z=6), BCC (Z=8) e FCC (Z=12) com entropia de Shannon garantida (&ge;99,96%) e controle determinístico de ordem de curto alcance (Warren-Cowley &alpha;_ii) para OVITO, VESTA, ASE, LAMMPS e potenciais neurais (MACE/CHGNet).</li><li><strong>Pacote Reprodutível e Verificado:</strong> inclui Studio Web v2.2, Blender Add-on v2.2, CLIs Python (<code>sator-engine</code>, <code>omni-fp</code>, <code>omni-fea</code>), 33 testes automatizados (<code>pytest</code>), provas visuais 300 DPI e CI no GitHub Actions.</li></ul>",
   "keywords": [
-    "Korobov-Galois Fields",
-    "Plastic Constant",
     "Prime Finite Fields",
+    "Korobov Vectors",
+    "Plastic Constant",
+    "Vogel Spiral",
     "Bisymmetric Tensors",
     "Crystallographic Symmetry D3d",
     "Lean 4 Formal Verification",
     "Parity Obstruction Theorem",
     "Warren-Cowley Short-Range Order",
     "Finite Element Analysis",
-    "Conformal Fibonacci Shells",
     "3D Printed Metamaterials",
     "Shannon Entropy"
   ],
   "license": "CC-BY-4.0",
   "language": "por",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "related_identifiers": [
     {
       "identifier": "https://github.com/watson9898/sator-tensor-engine",

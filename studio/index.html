@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sator &amp; OmniFp Studio Pro v2.0 — Universal Algebraic Field &amp; 3D Metamaterial Forge</title>
+  <title>Sator &amp; OmniFp Studio Pro v2.2 — Universal Korobov-Galois &amp; Compressed Fibonacci Engine</title>
   <style>
     :root {
       --bg: #090c12;
@@ -157,11 +157,11 @@
       <div class="brand-mark" aria-hidden="true">Fₚ</div>
       <div>
         <h1>Sator &amp; OmniFp Studio Pro</h1>
-        <span>v2.0 · UNIVERSAL KOROBOV-GALOIS FIELDS OVER ARBITRARY Fₚ</span>
+        <span>v2.2 · UNIVERSAL KOROBOV-GALOIS / PLASTIC ρ₃ &amp; COMPRESSED FIBONACCI ENGINE</span>
       </div>
     </div>
     <div class="tablist" role="tablist" aria-label="Modos do Estúdio">
-      <button type="button" class="mode-btn" role="tab" id="tab-omni" data-mode="omni" aria-selected="true" tabindex="0">1. OmniFₚ Universal 3D (v2.0)</button>
+      <button type="button" class="mode-btn" role="tab" id="tab-omni" data-mode="omni" aria-selected="true" tabindex="0">1. OmniFₚ Universal 3D (v2.2)</button>
       <button type="button" class="mode-btn" role="tab" id="tab-brand" data-mode="brand" aria-selected="false" tabindex="-1">2. Brand &amp; Vector Forge</button>
       <button type="button" class="mode-btn" role="tab" id="tab-forge3d" data-mode="forge3d" aria-selected="false" tabindex="-1">3. D₃d Voxel Forge</button>
       <button type="button" class="mode-btn" role="tab" id="tab-batch" data-mode="batch" aria-selected="false" tabindex="-1">4. Batch Contact Sheet</button>
@@ -186,6 +186,7 @@
           <option value="233">F₂₃₃ (Plastic ρ₃ · 92.7% Hermite)</option>
           <option value="503">F₅₀₃ (91.0% Hermite · 2.204 viz.)</option>
           <option value="1009">F₁₀₀₉ (89.3% Hermite · 4.168 viz.)</option>
+          <option value="2003">F₂₀₀₃ (Plastic ρ₃ · 88.8% Hermite · 8.288 viz.)</option>
         </select>
         <div class="btn-row">
           <button type="button" class="btn primary" id="btnHashKey" style="flex:1;">Aplicar Chave</button>
@@ -221,10 +222,12 @@
             <label for="omniShape">Forma:</label>
             <select id="omniShape">
               <option value="sphere" selected>Esfera (SDF)</option>
-              <option value="fib_sphere">Esfera Conformal (Fibonacci+π)</option>
+              <option value="fib_sphere">Esfera Conformal Comprimida (Fibonacci+π)</option>
+              <option value="plastic_sphere">Esfera Volumétrica (Plastic ρ₃)</option>
+              <option value="fib_cylinder">Cilindro Conformal Vogel (Fibonacci+π)</option>
               <option value="cylinder">Cilindro (SDF)</option>
               <option value="torus">Toro (SDF)</option>
-              <option value="fib_torus">Toro Conformal (Fibonacci+π)</option>
+              <option value="fib_torus">Toro Equal-Area Jacobiano (Fibonacci+π)</option>
               <option value="hollow_dome">Domo Oco (SDF)</option>
               <option value="cone">Cone (SDF)</option>
               <option value="cube">Cubo (SDF)</option>
@@ -423,7 +426,7 @@
   </div>
 
   <div class="status-bar">
-    <span id="statusLeft">Sator &amp; OmniFp Studio Pro v2.1 · F₂₃</span>
+    <span id="statusLeft">Sator &amp; OmniFp Studio Pro v2.2 · F₂₃</span>
     <span id="statusRight">Invariante Universal: 565 · Korobov–Galois (1, 3, 9)</span>
   </div>
 
@@ -544,26 +547,52 @@
       const vec = KOROBOV_PRESETS[p] || [1, 3, 9];
       const coords = [], idxs = [], sdfVals = [];
       const PHI = (1 + Math.sqrt(5)) / 2, GOLDEN_ANGLE = (2 * Math.PI) / (PHI * PHI);
+      const RHO3 = Math.cbrt((9 + Math.sqrt(69)) / 18) + Math.cbrt((9 - Math.sqrt(69)) / 18);
       let adj, edges, latLabel = lattice;
 
-      if (shape === "fib_sphere" || shape === "fib_torus") {
-        latLabel = "CONFORMAL_FIB_PI";
+      if (shape === "fib_sphere" || shape === "plastic_sphere" || shape === "fib_cylinder" || shape === "fib_torus") {
+        latLabel = shape === "plastic_sphere" ? "CONFORMAL_RHO3" : (shape === "fib_cylinder" ? "CONFORMAL_VOGEL" : "CONFORMAL_FIB_PI");
         if (shape === "fib_sphere") {
-          const nShells = 4, target = Math.max(180, Math.round(11 * radius * radius * radius));
+          const nShells = Math.max(3, Math.round(radius * 1.45)), target = Math.max(180, Math.round(12 * radius * radius * radius));
           coords.push([0, 0, 0]); sdfVals.push(-radius);
-          const wts = [1, 4, 9, 16], totW = 30;
+          const radii = Array.from({length: nShells}, (_, idx) => radius * Math.pow((idx + 1) / nShells, 0.92));
+          const wts = radii.map(r => r * r), totW = wts.reduce((a, b) => a + b, 0);
           for (let s = 1; s <= nShells; s++) {
-            const r = radius * (s / nShells), ns = Math.max(12, Math.round((target - 1) * wts[s - 1] / totW));
+            const r = radii[s - 1], ns = Math.max(12, Math.round((target - 1) * wts[s - 1] / totW));
             for (let i = 0; i < ns; i++) {
-              const z = 1 - 2 * (i + 0.5) / ns, rxy = Math.sqrt(Math.max(0, 1 - z * z)), th = i * GOLDEN_ANGLE + s * 0.5;
+              const z = 1 - 2 * (i + 0.5) / ns, rxy = Math.sqrt(Math.max(0, 1 - z * z)), th = i * GOLDEN_ANGLE + s * GOLDEN_ANGLE;
               coords.push([r * rxy * Math.cos(th), r * rxy * Math.sin(th), r * z]); sdfVals.push(r - radius);
             }
           }
-          ({ adj, edges } = buildKnnGraph(coords, 8));
+          ({ adj, edges } = buildKnnGraph(coords, 10));
+        } else if (shape === "plastic_sphere") {
+          const target = Math.max(180, Math.round(12 * radius * radius * radius));
+          for (let i = 0; i < target; i++) {
+            const u = (i + 0.5) / target, r = radius * Math.cbrt(u);
+            const z = 1 - 2 * (((i + 0.5) / RHO3) % 1), rxy = Math.sqrt(Math.max(0, 1 - z * z));
+            const th = 2 * Math.PI * (((i + 0.5) / (RHO3 * RHO3)) % 1);
+            coords.push([r * rxy * Math.cos(th), r * rxy * Math.sin(th), r * z]); sdfVals.push(r - radius);
+          }
+          ({ adj, edges } = buildKnnGraph(coords, 10));
+        } else if (shape === "fib_cylinder") {
+          const rad = radius * 0.85, hh = radius * 0.95;
+          const layers = Math.max(5, Math.round(2 * hh * 1.15)), perLayer = Math.max(24, Math.round(4 * rad * rad));
+          for (let l = 0; l < layers; l++) {
+            const z = -hh + (2 * hh * l) / Math.max(1, layers - 1), twist = l * GOLDEN_ANGLE;
+            for (let i = 0; i < perLayer; i++) {
+              const r = rad * Math.sqrt((i + 0.5) / perLayer), th = i * GOLDEN_ANGLE + twist;
+              coords.push([r * Math.cos(th), r * Math.sin(th), z]);
+              sdfVals.push(Math.max(r - rad, Math.abs(z) - hh));
+            }
+          }
+          ({ adj, edges } = buildKnnGraph(coords, 10));
         } else {
           const major = radius, minor = radius * 0.42, nPts = Math.max(160, Math.round(18 * major * minor));
+          const ratio = Math.min(0.95, minor / Math.max(major, 1e-9));
           for (let i = 0; i < nPts; i++) {
-            const u = 2 * Math.PI * ((i / PHI) % 1), v = 2 * Math.PI * ((i + 0.5) / nPts);
+            const u = 2 * Math.PI * ((i / PHI) % 1), t = 2 * Math.PI * ((i + 0.5) / nPts);
+            let v = t;
+            for (let it = 0; it < 8; it++) v -= (v + ratio * Math.sin(v) - t) / (1 + ratio * Math.cos(v));
             coords.push([(major + minor * Math.cos(v)) * Math.cos(u), (major + minor * Math.cos(v)) * Math.sin(u), minor * Math.sin(v)]);
             sdfVals.push(0);
           }
@@ -617,7 +646,7 @@
       const n = coords.length;
       const rawFp = idxs.map(([u, v, w]) => mod0(vec[0]*u + vec[1]*v + vec[2]*w + seedOffset, p));
       let statesFp = (n >= p && p <= 101) ? rebalanceQuota(rawFp, adj, sdfVals, p) : rawFp;
-      if (latLabel === "CONFORMAL_FIB_PI" && p <= 101) statesFp = strengthen2Opt(statesFp, adj, 4);
+      if ((latLabel.startsWith("CONFORMAL_")) && p <= 101) statesFp = strengthen2Opt(statesFp, adj, 4);
       const rawK = statesFp.map(s => s % k);
       const balK = rebalanceQuota(rawK, adj, sdfVals, k);
       const classesK = strengthen2Opt(balK, adj, 6);

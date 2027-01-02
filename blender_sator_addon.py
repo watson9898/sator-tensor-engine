@@ -1,13 +1,13 @@
 bl_info = {
     "name": "Sator & OmniFp Tensor Metamaterial Generator (F_p)",
     "author": "watson9898 (Sator Tensor Engine)",
-    "version": (2, 0, 0),
+    "version": (2, 2, 0),
     "blender": (3, 6, 0),
     "location": "View3D > Add > Mesh > Sator / OmniFp",
     "description": (
-        "v2.0: Gera cristais D_3d (9 órbitas sobre F_p) e metamateriais universais "
-        "Korobov-Galois OmniF_p em qualquer forma SDF (Esfera, Cilindro, Toro, Domo, Cone, "
-        "Esfera Difeomórfica) sobre redes SC, BCC e FCC com hastes graduadas."
+        "v2.2: Gera cristais D_3d (9 órbitas sobre F_p) e metamateriais universais "
+        "Korobov-Galois / Plastic-rho3 OmniF_p em formas SDF, cascas comprimidas Fibonacci+Pi "
+        "(fib_sphere, plastic_sphere, fib_cylinder, fib_torus equal-area) e redes SC/BCC/FCC."
     ),
     "category": "Add Mesh",
 }
@@ -161,7 +161,82 @@ def _eval_sdf(shape, x, y, z, r):
     return max(abs(x), abs(y), abs(z)) - r
 
 
+def _knn_edges_pure(coords, k_nn=10):
+    n = len(coords)
+    adj_sets = [set() for _ in range(n)]
+    for i in range(n):
+        pi = coords[i]
+        dists = sorted(((pi - coords[j]).length_squared, j) for j in range(n) if j != i)
+        for _, j in dists[:min(k_nn, n - 1)]:
+            adj_sets[i].add(j)
+            adj_sets[j].add(i)
+    edges = []
+    for i in range(n):
+        for j in sorted(adj_sets[i]):
+            if j > i:
+                edges.append((i, j))
+    return edges
+
+
 def _sample_lattice_pure(shape, lattice, radius, diffeo_n):
+    phi = (1.0 + math.sqrt(5.0)) / 2.0
+    ga = 2.0 * math.pi / (phi * phi)
+    rho3 = ((9.0 + math.sqrt(69.0)) / 18.0) ** (1.0 / 3.0) + ((9.0 - math.sqrt(69.0)) / 18.0) ** (1.0 / 3.0)
+
+    if shape in ('FIB_SPHERE', 'PLASTIC_SPHERE', 'FIB_CYLINDER', 'FIB_TORUS'):
+        coords = []
+        if shape == 'FIB_SPHERE':
+            shells = max(3, int(round(radius * 1.45)))
+            target = max(160, int(round(11.0 * (radius ** 3))))
+            coords.append(Vector((0.0, 0.0, 0.0)))
+            radii = [radius * ((s / shells) ** 0.92) for s in range(1, shells + 1)]
+            wts = [r * r for r in radii]
+            tot = sum(wts)
+            for s_idx, r in enumerate(radii, start=1):
+                ns = max(12, int(round((target - 1) * wts[s_idx - 1] / tot)))
+                for i in range(ns):
+                    z = 1.0 - 2.0 * (i + 0.5) / ns
+                    rxy = math.sqrt(max(0.0, 1.0 - z * z))
+                    th = i * ga + s_idx * ga
+                    coords.append(Vector((r * rxy * math.cos(th), r * rxy * math.sin(th), r * z)))
+            edges = _knn_edges_pure(coords, k_nn=10)
+        elif shape == 'PLASTIC_SPHERE':
+            target = max(160, int(round(11.0 * (radius ** 3))))
+            for i in range(target):
+                r = radius * (((i + 0.5) / target) ** (1.0 / 3.0))
+                z = 1.0 - 2.0 * (((i + 0.5) / rho3) % 1.0)
+                rxy = math.sqrt(max(0.0, 1.0 - z * z))
+                th = 2.0 * math.pi * (((i + 0.5) / (rho3 * rho3)) % 1.0)
+                coords.append(Vector((r * rxy * math.cos(th), r * rxy * math.sin(th), r * z)))
+            edges = _knn_edges_pure(coords, k_nn=10)
+        elif shape == 'FIB_CYLINDER':
+            rad, hh = radius * 0.85, radius * 0.95
+            layers = max(5, int(round(2.0 * hh * 1.15)))
+            per_layer = max(24, int(round(4.0 * rad * rad)))
+            for l_idx in range(layers):
+                z = -hh + (2.0 * hh * l_idx) / max(1, layers - 1)
+                twist = l_idx * ga
+                for i in range(per_layer):
+                    r = rad * math.sqrt((i + 0.5) / per_layer)
+                    th = i * ga + twist
+                    coords.append(Vector((r * math.cos(th), r * math.sin(th), z)))
+            edges = _knn_edges_pure(coords, k_nn=10)
+        else:  # FIB_TORUS equal-area Jacobian
+            major, minor = radius, radius * 0.42
+            n_pts = max(160, int(round(18.0 * major * minor)))
+            ratio = min(0.95, minor / max(major, 1e-9))
+            for i in range(n_pts):
+                u = 2.0 * math.pi * ((i / phi) % 1.0)
+                t = 2.0 * math.pi * ((i + 0.5) / n_pts)
+                v = t
+                for _ in range(8):
+                    v -= (v + ratio * math.sin(v) - t) / (1.0 + ratio * math.cos(v))
+                coords.append(Vector(((major + minor * math.cos(v)) * math.cos(u), (major + minor * math.cos(v)) * math.sin(u), minor * math.sin(v))))
+            edges = _knn_edges_pure(coords, k_nn=6)
+        scale = max(0.4, radius / 4.0)
+        idxs = [(int(round(c.x / scale)), int(round(c.y / scale)), int(round(c.z / scale))) for c in coords]
+        return coords, idxs, edges
+
     if shape == 'DIFFEO_SPHERE':
         m = max(1, diffeo_n // 2)
         coords, idxs = [], []
@@ -218,15 +293,19 @@ def _sample_lattice_pure(shape, lattice, radius, diffeo_n):
 
 class MESH_OT_add_omni_metamaterial(bpy.types.Operator):
     bl_idname = "mesh.add_omni_metamaterial"
-    bl_label = "OmniF_p Universal Metamaterial (v2.0)"
+    bl_label = "OmniF_p Universal Metamaterial (v2.2)"
     bl_options = {'REGISTER', 'UNDO'}
 
     shape: EnumProperty(
         name="Forma Geométrica",
         items=[
             ('SPHERE', "Esfera (SDF)", "Esfera sólida com rede cristalina"),
+            ('FIB_SPHERE', "Esfera Fib+Pi Comprimida", "Cascas áureas comprimidas sem staircasing"),
+            ('PLASTIC_SPHERE', "Esfera Volumétrica Plastic-rho3", "Compressão cúbica 3D pela Constante Plástica"),
+            ('FIB_CYLINDER', "Cilindro Vogel Fib+Pi", "Espiral de Vogel comprimida com torção áurea"),
             ('CYLINDER', "Cilindro (SDF)", "Cilindro estrutural"),
             ('TORUS', "Toro (SDF)", "Anel toroidal"),
+            ('FIB_TORUS', "Toro Equal-Area Jacobiano", "Toro Fibonacci+Pi com área uniforme exata"),
             ('DOME', "Domo Oco (SDF)", "Casca hemisférica"),
             ('CONE', "Cone (SDF)", "Cone estrutural"),
             ('CUBE', "Cubo (SDF)", "Cubo de referência"),

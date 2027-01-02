@@ -1,69 +1,148 @@
-# Sator & OmniF$_p$ Tensor Engine (`sator-tensor-engine` v2.1)
+# Sator & OmniF$_p$ Tensor Engine (v2.2)
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25776986.svg)](https://doi.org/10.5281/zenodo.25776986)
 [![CI — Python Tests & Lean 4](https://github.com/watson9898/sator-tensor-engine/actions/workflows/ci.yml/badge.svg)](https://github.com/watson9898/sator-tensor-engine/actions/workflows/ci.yml)
 
-> **Arquitetura algébrica determinística sobre corpos finitos primos arbitrários $\mathbb{F}_p$ — combinando tensores bissimétricos $D_{3d}$ de 9 órbitas, campos universais Korobov–Galois / Constante Plástica $\rho_3$ (OmniF$_p$) para qualquer geometria 3D com $\ge 99\%$ de entropia, provas formais paramétricas em Lean 4 e validação física via Elementos Finitos 3D (FEA).**  
-> *Pacote instalável (`pip install -e .`) + Skill multi-IA + Studio Web v2.1 + Blender Add-on v2.0 + GitHub Actions CI (Lean 4 + `pytest`).*
+> **Motor matemático determinístico sobre corpos finitos primos $\mathbb{F}_p$ para geração de treliças metamateriais 3D (impressão 3D em `.STL`) e estruturas cristalinas atômicas (`.XYZ` e VASP `POSCAR`) em qualquer geometria — cubos, esferas, cilindros, toros, cones, domos ou qualquer malha 3D `.STL`/`.OBJ` — com provas formais em Lean 4 e validação mecânica por Elementos Finitos 3D (FEA).**
 
 ![Da Epigrafia Romana ao Tensor Cristalográfico 3D](docs/images/origin_tensor.jpg)
 
 ---
 
-## Novidades da Versão 2.1 (Provas Paramétricas Lean 4 + FEA 3D + Cascas Fibonacci+$\pi$)
+## Objetivo Direto: O Que É e Para Que Isso Tudo Pode Ser Usado na Prática
 
-1. **Verificação Formal Completa em Lean 4 (`lean/`, 3 módulos · 0 erros · 0 `sorry`):**
-   - [`lean/OmniFpGeneral.lean`](lean/OmniFpGeneral.lean): provas **paramétricas para qualquer primo $p$** — Obstrução de Paridade geral (`general_parity_obstruction`), uniformidade exata de $\Phi_p$ em $p^3$ (`phiP_exists_w`, `phiP_unique_w`), não-colisão cristalina geral (`phiIntP_shift_ne`) e prova por indução do Invariante Universal $\Sigma_{\text{ciclo}} = s_0 + p(p+1)$ (verificado até $\mathbb{F}_{1009}$).
-   - [`lean/OmniF23Proofs.lean`](lean/OmniF23Proofs.lean): instância de referência $\mathbb{F}_{23}$ — zero dímeros simultâneo em SC/BCC/FCC, bola de 92 vizinhos livres ($d_{\min} = 3a$, $94{,}0\%$ Hermite) e 6 classes sem autoligações.
-   - [`lean/SatorF23.lean`](lean/SatorF23.lean): simetria cristalográfica $D_{3d}$, fidelidade dos 3 planos centrais e obstrução de paridade em $C_n$.
-2. **Validação Física Mecânica via FEA 3D (`scripts/fea_truss_benchmark.py`):**
-   - Solucionador linear-elástico de rigidez direta ($Ku = f$, resíduo $< 4 \times 10^{-9}$) comparando treliças OmniF$_p$ contra 12 controles aleatórios de **mesma massa exata**: redução de até **$11{,}78\%$ no pico de tensão axial** e ganho de **$+1{,}0\%$ a $+1{,}7\%$ na rigidez específica** com isotropia triaxial de até `0.998`.
-3. **Motor Universal OmniF$_p$ v2.1 (`scripts/omni_f23_engine.py`):**
-   - **Busca híbrida Korobov $(1,g,g^2)$ + Constante Plástica $\rho_3$** ($x^3 = x + 1$) alcançando $92{,}7\%$ do limite de Hermite em $\mathbb{F}_{233}$ e $89{,}3\%$ em $\mathbb{F}_{1009}$ (4.168 vizinhos livres).
-   - **Poda topológica ($k$-core)** removendo nós soltos de borda + **cascas conformais Fibonacci+$\pi$** (`fib_sphere`, `fib_torus`) eliminando o efeito *staircasing* em peças curvas.
-   - **2-Opt incremental $O(1)$ por candidato**, exportação **`.STL` sólido com opção `--base-plate`** (base plana de aderência para impressão 3D), `.OBJ`, `.XYZ` e `POSCAR`.
-4. **Empacotamento & CI (`pyproject.toml` + `.github/workflows/ci.yml`):**
-   - Instalação com `pip install -e ".[dev]"` expondo os comandos nativos `sator-engine`, `omni-fp` e `omni-fea`, mais pipeline de CI validando `pytest` e os 3 módulos Lean 4 automaticamente.
+Em termos simples e objetivos: **este projeto resolve um problema real de engenharia e ciência dos materiais — como distribuir diferentes espessuras de haste (ou diferentes elementos químicos) dentro de qualquer peça 3D sem que partes fracas se agrupem no mesmo lugar.**
+
+### 4 Usos Práticos Diretos
+1. **Peças Leves e Resistentes para Impressão 3D (`.STL` Sólido):** cria automaticamente estruturas internas em treliça graduada para **qualquer formato** — cubos, esferas, cilindros, toros, domos, cones ou **qualquer peça CAD/orgânica `.STL`/`.OBJ`** via `--shape mesh`. Evitando bolsões de hastes finas na **mesma massa**, reduz picos de tensão em até **`10,50%`** (`p = 0,032`) e aumenta a rigidez específica em todas as 6 geometrias testadas.
+2. **Design de Implantes Porosos, Trocadores de Calor e Peças Aeroespaciais:** as topologias conformais de Fibonacci/$\pi$ (`fib_sphere`, `fib_cylinder` de Vogel, `fib_torus` de área uniforme) eliminam o efeito de degraus (*staircasing*) em curvas e reduzem em **37%** a irregularidade das hastes no toro.
+3. **Modelagem de Ligas de Alta Entropia e Nanopartículas (`.XYZ` / VASP `POSCAR`):** gera estruturas atômicas 100% reproduzíveis em redes cristalinas reais (**SC**, **BCC**, **FCC**) com entropia de Shannon $\ge 99{,}96\%$ e ordem de curto alcance de Warren–Cowley controlável, prontas para OVITO, ASE, LAMMPS, MACE e CHGNet.
+4. **Provas Formais e Geração Procedural Auditável:** cada lei algébrica central é verificada por máquina no kernel do **Lean 4** (0 erros, 0 `sorry`), permitindo auditoria independente e geração determinística de ativos 2D/3D (`.SVG`, `.OBJ`, `.STL`, `.WAV`) a partir de uma única chave.
 
 ---
 
-## Auditoria Universal & Validação Física FEA 3D
+## Guia de Leitura: O Que Significa Cada Símbolo e Letra
 
-### 1. Entropia & Anti-Aglomeração em 8 Formas (`omni-fp audit`)
-| Forma / Rede | Nós ($N$) | Grau Mín. | $H(\mathbb{F}_{23})$ | $H(k)$ | Anti-Aglomeração | $\bar{\alpha}_{ii}$ | Dímeros $\mathbb{F}_{23}$ | Dímeros $k$ vs. Rand |
+Se esta é a sua primeira leitura do projeto, esta tabela traduz **cada letra, símbolo matemático e sigla técnica** usada nas equações, tabelas e comandos abaixo para linguagem matemática padrão e direta:
+
+### 1. Álgebra e Teoria dos Números
+| Símbolo / Sigla | Nome Matemático Padrão | O que significa na prática |
+| :--- | :--- | :--- |
+| **$p$** | Número primo ($p \ge 5$) | Tamanho do conjunto de estados inteiros do modelo (ex.: $p = 23$, $p = 233$, $p = 1009$, $p = 2003$). Não existe teto fixo em 23. |
+| **$\mathbb{F}_p$** | Corpo finito primo de ordem $p$ | Conjunto dos restos inteiros $\{0, 1, \dots, p-1\}$ com soma e multiplicação módulo $p$, onde todo elemento não nulo possui inverso multiplicativo. |
+| **$s_0$** | Estado central (semente inicial) | Valor fixado na origem $(0,0,0)$ do tensor (no exemplo clássico em $\mathbb{F}_{23}$, $s_0 = 13$). |
+| **$\Phi_p(u,v,w)$** | Função de campo linear sobre $\mathbb{F}_p$ | Regra que atribui um estado em $\mathbb{F}_p$ a cada ponto inteiro $(u,v,w) \in \mathbb{Z}^3$: $\Phi_p(u,v,w) = (a_0 u + a_1 v + a_2 w + s_0) \bmod p$. |
+| **$(1, g, g^2)$** | Vetor gerador de Korobov | Vetor de pesos inteiros $(a_0, a_1, a_2)$ usado em $\Phi_p$ para espalhar estados idênticos de forma isotrópica em 3D. |
+| **$\varphi$** | Razão áurea ($\approx 1{,}618034$) | Raiz positiva de $x^2 = x + 1$. Define o **ângulo áureo** $2\pi/\varphi^2 \approx 137{,}508^\circ$, usado para distribuir pontos sem linhas radiais fracas em círculos, cilindros e esferas. |
+| **$\rho_3$** | Constante plástica ($\approx 1{,}324718$) | Raiz real de $x^3 = x + 1$ (a generalização cúbica 3D da razão áurea $\varphi$). Usada tanto para encontrar vetores ótimos em primos grandes ($\mathbb{F}_{233}$, $\mathbb{F}_{2003}$) quanto na compressão volumétrica 3D. |
+| **$\pi$** | Constante pi ($\approx 3{,}141593$) | Razão entre circunferência e diâmetro; entra na parametrização angular de superfícies curvas (esferas, cilindros e toros). |
+| **$\Sigma_{\text{ciclo}}$** | Soma invariante de ciclo | Soma exata dos valores ao longo de qualquer eixo central no ciclo completo de raio $p$: sempre igual a $s_0 + p(p+1)$. |
+
+### 2. Geometria, Redes Cristalinas e Topologia
+| Símbolo / Sigla | Nome Padrão | O que significa na prática |
+| :--- | :--- | :--- |
+| **$\Omega$ e $\partial\Omega$** | Domínio sólido 3D e sua fronteira | $\Omega$ é o volume da peça (esfera, cilindro, malha `.STL`, etc.) e $\partial\Omega$ é a sua superfície externa. |
+| **$N$** | Número de nós (vértices) | Quantidade total de pontos/junções na treliça ou de átomos na estrutura cristalina. |
+| **$\text{Deg}\ge$** | Grau mínimo do grafo | Menor número de hastes (conexões) ligadas a um único nó. Nossa **poda $k$-core** remove nós soltos garantindo $\text{Deg} \ge 2$. |
+| **SC, BCC, FCC** | Redes cristalinas de Bravais | **SC** = Cúbica Simples ($Z=6$ vizinhos); **BCC** = Cúbica de Corpo Centrado ($Z=8$); **FCC** = Cúbica de Face Centrada ($Z=12$). |
+| **$Z$** | Número de coordenação | Quantidade de vizinhos mais próximos de cada nó no interior da rede cristalina. |
+| **$a$ e $d_{\min}$** | Parâmetro de rede e distância mínima | $a$ é o espaçamento básico da rede; $d_{\min}$ é a menor distância euclidiana entre dois nós que recebem o mesmo estado em $\mathbb{F}_p$. |
+| **Limite de Hermite ($\gamma_3$)** | Teto teórico de empacotamento em 3D | Limite matemático absoluto para a maior separação $d_{\min}$ possível entre pontos idênticos em 3D: $d_{\min} \le 2^{1/6} p^{1/3} a$. |
+| **$D_2$ e $D_{3d}$** | Grupos de simetria cristalográfica | $D_2$: bissimetria plana 2D (reflexões nas diagonais); $D_{3d}$: simetria 3D de ordem 12 (permutações dos eixos $x,y,z$ + inversão espacial). |
+| **SDF** | Função de Distância com Sinal (*Signed Distance Function*) | Função matemática que retorna valor negativo dentro da peça, zero na superfície e positivo fora dela. Permite recortar qualquer formato 3D. |
+
+### 3. Entropia, Ordem Local e Mecânica Estrutural (FEA)
+| Símbolo / Sigla | Nome Padrão | O que significa na prática |
+| :--- | :--- | :--- |
+| **$k$** | Número de classes discretas | Quantidade de níveis de espessura de haste (em impressão 3D, ex.: $k=5$ ou $k=6$) ou de espécies químicas (em ligas atômicas). |
+| **$H(\mathbb{F}_{23})$** ou **$H(23)$** | Entropia relativa de Shannon no corpo $\mathbb{F}_{23}$ | Mede de `0%` a `100%` quão uniformemente os 23 estados aparecem nos $N$ nós: $H_{\%}=100 \cdot \frac{-\sum p_i \log_2 p_i}{\log_2 23}$. Valor `100%` significa distribuição perfeitamente equilibrada. |
+| **$H(k)$** | Entropia relativa de Shannon nas $k$ classes | Mesmo indicador aplicado após mapear os estados para as $k$ espessuras de haste (ex.: $H(5)$ para 5 espessuras). |
+| **Dímero (autoligação)** | Par vizinho de mesmo estado | Ocorre quando dois nós conectados diretamente por uma haste têm exatamente a mesma classe. Quanto menos dímeros, menos aglomeração de hastes finas ou grossas. |
+| **Anti-Aglomeração (%)** | Redução percentual de dímeros frente ao acaso | Mede quanto o algoritmo eliminou autoligações em comparação com uma distribuição aleatória de mesma composição (`100%` = zero dímeros). |
+| **$\bar{\alpha}_{ii}$** | Parâmetro de ordem de curto alcance de Warren–Cowley | Métrica padrão de ciência dos materiais: $\alpha_{ii} = 0$ indica mistura aleatória; $\alpha_{ii} > 0$ indica repulsão entre iguais (anti-aglomeração); $\alpha_{ii} = +1$ indica ausência total de pares vizinhos idênticos. |
+| **2-Opt** | Busca local determinística por troca de pares | Algoritmo que troca os rótulos de dois nós $(i,j)$ sempre que isso reduz o número de dímeros, mantendo o total de cada classe (e portanto $H(k)$) 100% inalterado. |
+| **FEA ($Ku = f$)** | Análise por Elementos Finitos (Equilíbrio Estático) | Resolução exata do sistema linear de rigidez estrutural: $K$ é a matriz de rigidez global, $u$ é o vetor de deslocamentos dos nós e $f$ é o vetor de forças. |
+| **$K/M$ e $\Delta K$** | Rigidez específica e ganho percentual de rigidez | $K/M$ mede a rigidez axial dividida pela massa total da peça (em massa idêntica). $\Delta K$ compara nossa treliça contra a média de 12 controles aleatórios de mesma massa. |
+| **$\sigma_{\max}$** | Pico de tensão axial | Maior tensão mecânica suportada pela haste mais exigida da treliça. Reduzir $\sigma_{\max}$ diminui o risco de fratura prematura. |
+| **Isotropia Triaxial** | Razão de uniformidade direcional ($\min K / \max K$) | Razão entre a menor e a maior rigidez ao comprimir a peça nos eixos $X$, $Y$ e $Z$ (`1.000` = comportamento mecânico idêntico nas 3 direções). |
+| **Resíduo $\|Ku - f\| / \|f\|$** | Erro numérico relativo do solucionador | Mede a precisão da solução do sistema linear FEA (nossos resultados ficam abaixo de $5 \times 10^{-9}$, precisão de máquina). |
+| **CV** | Coeficiente de variação ($\text{desvio padrão} / \text{média}$) | Mede a uniformidade do comprimento das hastes (quanto menor o CV, mais regulares são as barras da treliça). |
+
+---
+
+## Novidades da Versão 2.2 (Compressão de Fibonacci/$\rho_3$ + Universalidade Total de Malhas)
+
+1. **Estruturas Circulares e Esféricas com Compressão de Fibonacci e Constante Plástica $\rho_3$:**
+   - **Cilindro Conformal de Vogel (`fib_cylinder`):** espiral de Fibonacci comprimida em área ($r_i = R\sqrt{(i+0{,}5)/n}$, $\theta_i = i\cdot 2\pi/\varphi^2$) com torção helicoidal áurea entre camadas. Superou o cilindro FCC em rigidez específica (`5.885` vs `5.868`) com metade das hastes, reduziu o pico de tensão $\sigma_{\max}$ em **`+5,85%`** ($n=30$) e atingiu isotropia triaxial de **`0,9788`**.
+   - **Esfera Conformal Fibonacci+$\pi$ Comprimida (`fib_sphere`):** número de cascas adaptativo ao raio + compressão radial $(s/S)^{0{,}92}$ → aumentou a rigidez específica em **`+25,3%`** frente à v2.1 (`3.188 → 3.994`), com $\Delta K = +2{,}20\%$ e redução de tensão $\sigma_{\max} = +4{,}07\%$ ($n=30$).
+   - **Esfera Volumétrica Plastic-$\rho_3$ (`plastic_sphere`):** compressão volumétrica por raiz cúbica ($r_i = R((i+0{,}5)/N)^{1/3}$) guiada pela Constante Plástica $\rho_3$ ($K/M = 4{,}188$, isotropia `0,9269`).
+   - **Toro de Área Uniforme (`fib_torus`):** correção exata pelo Jacobiano de área do toro ($v + \frac{r}{R}\sin v = t$), reduzindo a distorção de comprimento das hastes (CV) em **37%** (`0.229 → 0.144`).
+   - **Elipsoide Conformal (`fib_ellipsoid`).**
+2. **Adaptador Universal para Qualquer Peça 3D (`.STL` ou `.OBJ`):**
+   - Novo modo `--shape mesh --mesh-file minha_peca.stl` implementado em `numpy` puro (sem dependências externas), usando teste de paridade por traçado de raios vetorizado (Möller–Trumbore) com direção irracional para preencher **qualquer sólido fechado** com redes SC, BCC ou FCC sob o campo $\Phi_p$.
+3. **Verificação Formal em Lean 4 (`lean/`, 3 módulos · 0 erros · 0 `sorry`):**
+   - [`lean/OmniFpGeneral.lean`](lean/OmniFpGeneral.lean): provas paramétricas para **todo** primo $p$ (Obstrução de Paridade geral, uniformidade exata de $\Phi_p$, não-colisão cristalina e Invariante Universal $\Sigma_{\text{ciclo}} = s_0 + p(p+1)$ por indução).
+   - [`lean/OmniF23Proofs.lean`](lean/OmniF23Proofs.lean): instância de referência $\mathbb{F}_{23}$ (zero dímeros simultâneo em SC/BCC/FCC e bola de exclusão de 92 vizinhos, $d_{\min} = 3a$, $94{,}0\%$ do limite de Hermite).
+   - [`lean/SatorF23.lean`](lean/SatorF23.lean): simetria $D_{3d}$, fidelidade aos 3 planos centrais e obstrução de paridade em cubos ímpares.
+
+---
+
+## Resultados Verificados (v2.2.0)
+
+### 1. Auditoria de Entropia e Anti-Aglomeração em 10 Geometrias (`omni-fp audit`)
+Todas as 10 formas atingem **entropia $\ge 99{,}96\%$** e **zero dímeros no corpo primo $\mathbb{F}_{23}$**:
+
+| Geometria / Rede | Nós ($N$) | Grau Mín. ($\text{Deg}\ge$) | Entropia $H(\mathbb{F}_{23})$ | Entropia $H(k)$ | Anti-Aglomeração | Warren–Cowley ($\bar{\alpha}_{ii}$) | Dímeros em $\mathbb{F}_{23}$ | Dímeros nas $k$ classes (Nosso vs. Aleatório) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | **Esfera (FCC, $k=5$)** | 1.253 | `6` | `99.999%` | `100.000%` | `79.51%` | `+0.795` | **`0`** | `269` vs `1310.0` |
-| **Esfera Conformal Fib+$\pi$ ($k=5$)** | 609 | `8` | `99.994%` | `100.000%` | **`90.41%`** | **`+0.904`** | **`0`** | `51` vs `527.4` |
+| **Esfera Fib+$\pi$ Comprimida ($k=5$)** | 609 | `10` | `99.994%` | `100.000%` | `80.49%` | `+0.805` | **`0`** | `131` vs `659.0` |
+| **Esfera Plastic-$\rho_3$ ($k=5$)** | 608 | `10` | `99.994%` | `99.999%` | `78.78%` | `+0.788` | **`0`** | `143` vs `669.1` |
+| **Cilindro Vogel Fib+$\pi$ ($k=5$)** | 296 | `10` | `99.989%` | `99.999%` | `76.98%` | `+0.770` | **`0`** | `79` vs `344.9` |
 | **Cilindro (BCC, $k=5$)** | 515 | `3` | `99.992%` | `100.000%` | `98.81%` | `+0.988` | **`0`** | `4` vs `332.3` |
 | **Toro (SC, $k=6$)** | 248 | `2` | `99.976%` | `99.996%` | **`100.00%`** | **`+1.000`** | **`0`** | **`0`** vs `92.8` |
-| **Toro Conformal Fib+$\pi$ ($k=6$)** | 180 | `6` | `99.962%` | `100.000%` | **`100.00%`** | **`+1.000`** | **`0`** | **`0`** vs `93.5` |
+| **Toro Conformal Equal-Area ($k=6$)** | 180 | `6` | `99.962%` | `100.000%` | **`100.00%`** | **`+1.000`** | **`0`** | **`0`** vs `96.3` |
 | **Domo Oco (FCC, $k=5$)** | 890 | `3` | `99.998%` | `100.000%` | `89.34%` | `+0.894` | **`0`** | `87` vs `813.5` |
 | **Cone (BCC, $k=5$)** | 286 | `2` | `99.975%` | `99.999%` | `98.27%` | `+0.983` | **`0`** | `3` vs `167.8` |
 | **Esfera Difeomórfica ($9^3$, $k=6$)** | 729 | `3` | `99.997%` | `99.999%` | **`100.00%`** | **`+1.000`** | **`0`** | **`0`** vs `324.2` |
 
-### 2. Benchmark Físico FEA 3D em Massa Idêntica (`omni-fea --trials 12`)
-| Geometria | Nós / Hastes | $K/M$ Omni vs. Rand | $\Delta K$ vs. Rand | Redução $\sigma_{\max}$ | Isotropia Triaxial | Resíduo $\|Ku-f\|/\|f\|$ |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Esfera FCC** | 369 / 1.812 | `5.008` vs `4.951` | **`+1.14%`** | **`+11.78%`** | `0.9720` | `3.7e-9` |
-| **Esfera Fib+$\pi$** | 330 / 1.475 | `3.235` vs `3.180` | **`+1.72%`** | **`+4.56%`** | `0.9456` | `3.7e-9` |
-| **Cilindro FCC** | 489 / 2.372 | `5.868` vs `5.809` | **`+1.01%`** | **`+0.62%`** | `0.9388` | `3.3e-9` |
-| **Cubo FCC** | 365 / 1.728 | `10.250` vs `10.081` | **`+1.67%`** | **`+4.86%`** | `0.9981` | `2.4e-9` |
+### 2. Benchmark Físico por Elementos Finitos 3D em Massa Idêntica (`omni-fea --trials 30`)
+Comparação controlada na **mesma geometria, mesma composição de classes e massa total exatamente idêntica** contra **$n = 30$ controles aleatórios** (com intervalo de confiança de 95% e $p$-valor empírico unilateral):
 
-### 3. Generalização Híbrida Korobov + Plastic $\rho_3$ (Sem Teto no 23)
-| Corpo Primo $\mathbb{F}_p$ | Vetor $(1, a_1, a_2)$ | $d_{\min}$ | Vizinhos Livres | % Teto Hermite | $\Sigma_{\text{ciclo}}$ |
+| Geometria (Treliça 3D) | Nós / Hastes | Rigidez $K/M$ (Nosso vs. Aleatório $\pm$ IC95%) | Ganho $\Delta K$ ($p$-valor) | Redução Pico $\sigma_{\max}$ ($p$-valor) | Isotropia Triaxial | Resíduo $\|Ku-f\|/\|f\|$ |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Esfera FCC** | 369 / 1.812 | `5.008` vs `4.946 ± 0.022` | **`+1.24%`** (`p=0.161`) | **`+10.50%`** (**`p=0.032*`**) | `0.9720` | `3.7e-9` |
+| **Esfera Fib+$\pi$ Comprimida** | 324 / 1.792 | `3.994` vs `3.908 ± 0.019` | **`+2.20%`** (`p=0.097`) | **`+4.07%`** (`p=0.226`) | `0.8855` | `3.6e-9` |
+| **Esfera Plastic-$\rho_3$** | 324 / 1.829 | `4.188` vs `4.124 ± 0.025` | **`+1.55%`** (`p=0.258`) | `-4.15%`* (`p=0.774`) | `0.9269` | `4.2e-9` |
+| **Cilindro Vogel Fib+$\pi$** | 210 / 1.196 | `5.885` vs `5.866 ± 0.036` | **`+0.33%`** (`p=0.387`) | **`+5.85%`** (`p=0.194`) | **`0.9788`** | `2.6e-9` |
+| **Cilindro FCC** | 489 / 2.372 | `5.868` vs `5.789 ± 0.024` | **`+1.36%`** (`p=0.194`) | **`+2.32%`** (`p=0.290`) | `0.9388` | `3.3e-9` |
+| **Cubo FCC** | 365 / 1.728 | `10.250` vs `10.126 ± 0.039` | **`+1.23%`** (`p=0.226`) | **`+4.56%`** (`p=0.194`) | `0.9981` | `2.4e-9` |
+
+*\*Nota transparente:* 6 de 6 geometrias superam a média aleatória em rigidez específica (teste de sinais binomial $p = 0{,}0156$), e 5 de 6 estão acima do limite superior do IC 95%. Na `sphere_FCC`, a redução de pico de tensão (`+10,50%`) é estatisticamente significativa ($p = 0{,}032 < 0{,}05$). A `plastic_sphere` atingiu a maior rigidez absoluta entre esferas conformais (`4.188`), mas teve maior variância local de haste (`CV=0.197` vs `0.150` da `fib_sphere`), explicando o pico local (`-4.15%`).
+
+### Provas Visuais Reais (Geradas Diretamente pelo Motor v2.2 em 300 DPI)
+
+![Prova Real 3D: Esfera FCC, Esfera Fib+Pi Comprimida, Cilindro Vogel e Toro Equal-Area](docs/images/v22_universal_3d_proof.png)
+
+![Validação Física FEA 3D em Massa Idêntica com n=30 Controles Aleatórios](docs/images/v22_fea_statistical_proof.png)
+
+![Escalabilidade Sem Teto Numérico: Korobov + Constante Plástica rho_3 até F_2003](docs/images/v22_hermite_scaling_proof.png)
+
+### 3. Generalização para Corpos Primos Grandes (Sem Teto em $p = 23$)
+| Corpo Primo $\mathbb{F}_p$ | Vetor $(a_0, a_1, a_2)$ | Distância Mínima $d_{\min}$ | Vizinhos Livres | % do Limite de Hermite | Invariante $\Sigma_{\text{ciclo}}$ |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| **$\mathbb{F}_{23}$** | `(1, 3, 9)` *(Korobov)* | `3.00a` | `92` | `94.0%` | `565` |
+| **$\mathbb{F}_{23}$** | `(1, 3, 9)` *(Korobov)* | `3.00a` | `92` | **`94.0%`** | `565` |
 | **$\mathbb{F}_{89}$** | `(1, 5, 25)` *(Korobov)* | `4.36a` | `340` | `87.0%` | `8.023` |
-| **$\mathbb{F}_{233}$** | `(1, 176, 133)` *(Plastic $\rho_3$)* | `6.40a` | `1.044` | **`92.7%`** | `54.535` |
+| **$\mathbb{F}_{233}$** | `(1, 176, 133)` *(Constante Plástica $\rho_3$)* | `6.40a` | `1.044` | **`92.7%`** | `54.535` |
 | **$\mathbb{F}_{503}$** | `(1, 15, 225)` *(Korobov)* | `8.12a` | `2.204` | `91.0%` | `253.525` |
 | **$\mathbb{F}_{1009}$** | `(1, 10, 100)` *(Korobov)* | `10.05a` | `4.168` | `89.3%` | `1.019.103` |
+| **$\mathbb{F}_{2003}$** | `(1, 1513, 1140)` *(Constante Plástica $\rho_3$)* | `12.57a` | `8.288` | `88.8%` | `4.014.025` |
 
 ---
 
 ## O Que o Motor Faz na Prática
 
 ### 1. Metamateriais 3D & Impressão 3D (FDM / SLA / SLM)
-Gera peças sólidas `.STL` estanques com hastes graduadas e base opcional (`--base-plate`) em **esferas, esferas conformais Fibonacci+$\pi$, cilindros, toros, domos ocos, cones ou cubos**, além de luminárias, medalhões e vasos paramétricos $D_{3d}$.
+Gera peças sólidas `.STL` estanques com hastes graduadas e base opcional (`--base-plate`) em **esferas, cilindros, toros, domos ocos, cones, cubos, elipsoides ou qualquer malha `.STL`/`.OBJ` externa**.
 
 ![Luminária Paramétrica Impressa em 3D](docs/images/print3d_lamp.jpg)
 ![Medalhão Arquitetônico em Baixo-Relevo na Mesa PEI](docs/images/print3d_medallion.jpg)
@@ -84,14 +163,16 @@ Gera peças sólidas `.STL` estanques com hastes graduadas e base opcional (`--b
 # Instalar pacote Python e comandos globais (sator-engine, omni-fp, omni-fea)
 pip install -e ".[dev]"
 
-# 1. Auditoria universal, escala até F_1009 e benchmark físico FEA 3D
+# 1. Auditoria universal (10 formas), escala até F_1009+ e benchmark físico FEA 3D
 omni-fp audit
 omni-fp scale
-omni-fea --trials 12
+omni-fea --trials 30
 
-# 2. Gerar treliça metamaterial .STL sólida imprimível em 3D (com base plana de aderência)
+# 2. Gerar treliças metamateriais sólidas .STL imprimíveis em 3D (com base plana)
 omni-fp stl --shape fib_sphere --k 5 --radius 3.8 --base-plate --out fib_sphere.stl
-omni-fp stl --shape torus --lattice SC --k 6 --radius 4.2 --base-plate --out torus_sc.stl
+omni-fp stl --shape fib_cylinder --k 5 --radius 3.5 --base-plate --out fib_cylinder.stl
+omni-fp stl --shape plastic_sphere --k 5 --radius 3.6 --base-plate --out plastic_sphere.stl
+omni-fp stl --shape mesh --mesh-file minha_peca.stl --lattice FCC --k 5 --out peca_trelica.stl
 
 # 3. Exportar estrutura atômica .XYZ (OVITO / ASE / VESTA / MACE) ou VASP POSCAR
 omni-fp xyz --shape cylinder --lattice BCC --k 5 --out cyl_bcc.xyz
@@ -112,7 +193,7 @@ lean lean/SatorF23.lean
 lean lean/OmniF23Proofs.lean
 lean lean/OmniFpGeneral.lean
 
-# Rodar suíte completa de testes automatizados (27 testes)
+# Rodar suíte completa de testes automatizados (33 testes)
 pytest -v
 ```
 
@@ -142,16 +223,16 @@ sator-tensor-engine/
 │   ├── OmniF23Proofs.lean        # Provas Lean 4: Korobov-Galois Φ_23, SC/BCC/FCC, bola 92 viz.
 │   └── OmniFpGeneral.lean        # Provas Paramétricas Lean 4 para QUALQUER primo p
 ├── scripts/
-│   ├── omni_f23_engine.py        # Motor Universal OmniF_p v2.1 (SDF, Fib+π, poda, 2-Opt O(1), .STL)
+│   ├── omni_f23_engine.py        # Motor Universal v2.2 (SDF, Fib+π/ρ_3, --shape mesh, 2-Opt, .STL)
 │   ├── fea_truss_benchmark.py    # Benchmark físico FEA 3D (rigidez direta Ku=f, iso-massa)
 │   └── sator_engine_pro.py       # Motor CLI unificado (v1.0 zero-deps + subcomando omni)
 ├── tests/
-│   └── test_sator_and_omni.py    # Suíte pytest (27 testes: teoremas, formas, FEA, N>1000, p=1009)
-├── studio/index.html             # Studio Pro v2.1 (OmniF_p 3D Lab + Fib+π + Brand + Lean 4)
-├── blender_sator_addon.py        # Add-on Blender v2.0 (Sator Crystal D_3d + OmniF_p Metamaterial)
-├── ZENODO_PAPER.md               # Artigo científico v2.1 (Lean 4 paramétrico + FEA 3D)
-├── zenodo_metadata.json          # Metadados Zenodo v2.1.0
-├── SKILL.md                      # Manifesto da Skill v2.1
+│   └── test_sator_and_omni.py    # Suíte pytest (33 testes: teoremas, formas, malhas, FEA, p=1009)
+├── studio/index.html             # Studio Pro (Visualizador 3D + Brand + Lean 4)
+├── blender_sator_addon.py        # Add-on Blender (Sator Crystal D_3d + OmniF_p Metamaterial)
+├── ZENODO_PAPER.md               # Artigo científico v2.2 com Glossário Completo de Notação
+├── zenodo_metadata.json          # Metadados Zenodo v2.2.0
+├── SKILL.md                      # Manifesto da Skill v2.2
 └── install.sh / install.ps1      # Instaladores multi-IA
 ```
 
@@ -159,4 +240,4 @@ sator-tensor-engine/
 
 ## Licença & Citação
 
-Distribuído sob licença **CC-BY 4.0** / Código aberto. Consulte [`ZENODO_PAPER.md`](ZENODO_PAPER.md) e [`zenodo_metadata.json`](zenodo_metadata.json) para citação acadêmica da versão **2.1.0**.
+Distribuído sob licença **CC-BY 4.0** / Código aberto. Consulte [`ZENODO_PAPER.md`](ZENODO_PAPER.md) e [`zenodo_metadata.json`](zenodo_metadata.json) para citação acadêmica da versão **2.2.0**.

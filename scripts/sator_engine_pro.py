@@ -33,6 +33,8 @@ def mod_p(u: int, p: int) -> int:
 
 
 def orbits_from_key(key: str, p: int = 23) -> List[int]:
+    if not is_prime(p) or p < 5:
+        raise ValueError(f"prime must be a prime >= 5, got {p}")
     if key == "PompeiiSator" and p == 23:
         return list(SATOR_ORBITS_23)
     digest = hashlib.sha256(key.encode("utf-8")).digest()
@@ -51,6 +53,10 @@ def rgb_for_state(v: int, p: int) -> Tuple[float, float, float]:
 
 class SatorEngine:
     def __init__(self, orbits: List[int], p: int = 23):
+        if not is_prime(p) or p < 5:
+            raise ValueError(f"prime must be a prime >= 5, got {p}")
+        if len(orbits) != 9:
+            raise ValueError(f"orbits must have length 9, got {len(orbits)}")
         self.p = p
         self.orbits = [mod_p(x, p) for x in orbits]
         o = self.orbits
@@ -180,7 +186,12 @@ class SatorEngine:
             f.write(f"solid sator_F{self.p}\n")
             for x, y, z, _ in voxels:
                 for a, b, c in tris:
-                    f.write("facet normal 0 0 0\n  outer loop\n")
+                    va, vb, vc = cv[a], cv[b], cv[c]
+                    ux, uy, uz = vb[0] - va[0], vb[1] - va[1], vb[2] - va[2]
+                    vx, vy, vz = vc[0] - va[0], vc[1] - va[1], vc[2] - va[2]
+                    nx, ny, nz = uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx
+                    nlen = math.sqrt(nx * nx + ny * ny + nz * nz) or 1.0
+                    f.write(f"facet normal {nx/nlen:.6f} {ny/nlen:.6f} {nz/nlen:.6f}\n  outer loop\n")
                     for idx in (a, b, c):
                         f.write(f"    vertex {x+cv[idx][0]:.3f} {y+cv[idx][1]:.3f} {z+cv[idx][2]:.3f}\n")
                     f.write("  endloop\nendfacet\n")
@@ -207,7 +218,7 @@ class SatorEngine:
 
 
 def main():
-    p = argparse.ArgumentParser(description="Sator Tensor Engine Pro CLI (v2.0 — D_3d + OmniF23)")
+    p = argparse.ArgumentParser(description="Sator Tensor Engine Pro CLI (v2.2 — D_3d + OmniFp)")
     sub = p.add_subparsers(dest="cmd", required=True)
     for name in ("svg", "obj", "terrain", "stl", "wav", "sign"):
         sp = sub.add_parser(name)

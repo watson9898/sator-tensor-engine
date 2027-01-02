@@ -1,28 +1,28 @@
 {
-  "title": "Sator & OmniF_p Tensor Engine (v2.1): Universal Shape-Agnostic Korobov-Galois and Plastic-Constant Fields over Arbitrary Prime Finite Fields F_p — Parametric Lean 4 Verification and 3D Truss FEA Validation",
+  "title": "Sator & OmniF_p Tensor Engine (v2.2): Campos Lineares de Korobov-Galois, Compressão Geométrica de Fibonacci/rho_3 e Adaptador Universal de Malhas sobre Corpos Finitos Primos F_p — Verificação Formal em Lean 4 e Validação FEA 3D",
   "creators": [
     {
-      "name": "watson9898"
+      "name": "Watson Vitor Lopes Ivo (watson9898)"
     }
   ],
   "upload_type": "publication",
   "publication_type": "preprint",
-  "description": "O que é: arquitetura algébrica e motor computacional 100% determinístico sobre corpos finitos primos arbitrários F_p (p >= 5, validado até F_1009 e N > 12.000 nós), com provas formais paramétricas verificadas em Lean 4 (3 módulos, 0 erros, 0 sorry) e validação mecânica via Elementos Finitos 3D (FEA, Ku = f). Para que serve: geração de metamateriais 3D imprimíveis em .STL sólido com hastes graduadas e base de impressão (reduzindo o pico de tensão axial em até 11,78% e elevando a rigidez específica em +1,0% a +1,7% na mesma massa) e estruturas atômicas FCC/BCC/SC em .XYZ e VASP POSCAR com entropia >=99% e anti-aglomeração determinística (Warren-Cowley). Base das descobertas: (1) bissimetria D_2 -> D_3d e Invariante Universal Sigma = s_0 + p(p+1) para todo p; (2) Teorema Geral da Obstrução de Paridade em cubos ímpares D_3d; (3) campos isotrópicos Korobov-Galois + Constante Plástica rho_3 (94,0% do teto de Hermite em F_23 com zero dímeros simultâneo em SC/BCC/FCC; 92,7% em F_233; 89,3% em F_1009); (4) desacoplamento geométrico universal com SDF, poda k-core, cascas conformais Fibonacci+Pi, projeção de cota exata e 2-Opt incremental O(1); (5) comprovação mecânica por FEA 3D em massa idêntica.",
+  "description": "Motor matemático determinístico (v2.2.0) sobre corpos finitos primos arbitrários F_p (p >= 5, validado até F_2003 e N > 12.000 nós), com glossário completo de notação matemática, provas formais paramétricas verificadas em Lean 4 (3 módulos, 0 erros, 0 sorry) e validação mecânica por Elementos Finitos 3D (FEA, Ku = f, resíduo < 5e-9). Inclui redes cristalinas SC/BCC/FCC, sólidos implícitos (SDF), estruturas curvas com compressão de Fibonacci/Pi e Constante Plástica rho_3 (esfera comprimida, esfera volumétrica rho_3, cilindro conformal de Vogel, elipsoide e toro equal-area pelo Jacobiano exato) e adaptador universal para qualquer malha 3D fechada (.STL/.OBJ) em numpy puro.",
   "keywords": [
-    "Korobov-Galois Fields",
-    "Plastic Constant",
     "Prime Finite Fields",
+    "Korobov Vectors",
+    "Plastic Constant",
+    "Vogel Spiral",
     "Bisymmetric Tensors",
     "Crystallographic Symmetry D3d",
     "Lean 4 Formal Verification",
     "Parity Obstruction Theorem",
     "Warren-Cowley Short-Range Order",
     "Finite Element Analysis",
-    "Conformal Fibonacci Shells",
     "3D Printed Metamaterials",
     "Shannon Entropy"
   ],
   "license": "cc-by-4.0",
   "language": "por",
-  "version": "2.1.0"
+  "version": "2.2.0"
 }

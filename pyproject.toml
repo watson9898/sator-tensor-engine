@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "sator-tensor-engine"
-version = "2.1.0"
+version = "2.2.0"
 description = "Universal shape-agnostic Korobov-Galois / Plastic-rho3 algebraic fields and bisymmetric D_3d tensors over arbitrary prime finite fields F_p, with Lean 4 formal verification and 3D truss FEA."
 readme = "README.md"
 requires-python = ">=3.10"

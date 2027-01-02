@@ -1,9 +1,9 @@
 ---
 name: sator-tensor-engine
-description: Motor algébrico determinístico v2.1 sobre corpos finitos primos arbitrários F_p (sem teto numérico, validado até p=1009+). Combina tensores bissimétricos D_3d de 9 órbitas, campos híbridos Korobov-Galois / Constante Plástica rho_3 (OmniF_p), cascas conformais Fibonacci+Pi, poda topológica k-core, provas formais paramétricas em Lean 4 e validação mecânica FEA 3D (Ku=f). Use para gerar metamateriais .STL sólidos imprimíveis em 3D (com --base-plate), estruturas .XYZ/POSCAR, benchmarks FEA, identidade visual .SVG, ativos .OBJ/.MTL, áudio .WAV e selos auditáveis.
+description: Motor algébrico determinístico v2.2 sobre corpos finitos primos arbitrários F_p (sem teto numérico, validado até p=1009+). Combina tensores bissimétricos D_3d de 9 órbitas, campos híbridos Korobov-Galois / Constante Plástica rho_3 (OmniF_p), estruturas comprimidas Fibonacci+Pi/Plastic-rho3 (fib_sphere, plastic_sphere, fib_cylinder, fib_ellipsoid, fib_torus equal-area), adaptador universal de qualquer malha .STL/.OBJ (--shape mesh), poda topológica k-core, provas formais paramétricas em Lean 4 e validação mecânica FEA 3D (Ku=f). Use para gerar metamateriais .STL sólidos imprimíveis em 3D (com --base-plate), estruturas .XYZ/POSCAR, benchmarks FEA, identidade visual .SVG, ativos .OBJ/.MTL, áudio .WAV e selos auditáveis.
 ---
 
-# Sator & OmniF$_p$ Tensor Engine Skill (`sator-tensor-engine` v2.1)
+# Sator & OmniF$_p$ Tensor Engine Skill (`sator-tensor-engine` v2.2)
 
 Motor matemático 100% determinístico sobre **qualquer corpo finito primo $\mathbb{F}_p$** ($p \ge 5$, sem limite fixo em 23):
 - **Núcleo v1.0 ($D_2 \to D_{3d}$):** 9 órbitas independentes + elevação harmônica 3D + Teorema do Invariante Universal $\Sigma_{\text{ciclo}} = s_0 + p(p+1)$.
@@ -32,5 +32,5 @@ sator-engine svg --key "NomeDaMarca" --prime 23 --layer 6 --style mosaic --out b
 sator-engine obj --key "NomeDaMarca" --prime 23 --layer 4 --mode primes --out crystal
 sator-engine sign --text "Texto do contrato" --prime 1009
 ```
-Formas suportadas: `cube`, `sphere`, `ellipsoid`, `cylinder`, `torus`, `hollow_dome`, `cone`, `diffeo_sphere`, `fib_sphere`, `fib_torus`.  
+Formas suportadas: `cube`, `sphere`, `ellipsoid`, `cylinder`, `torus`, `hollow_dome`, `cone`, `diffeo_sphere`, `fib_sphere`, `plastic_sphere`, `fib_cylinder`, `fib_ellipsoid`, `fib_torus`, `mesh` (`--mesh-file arquivo.stl|.obj`).  
 Redes suportadas: `SC` ($Z=6$), `BCC` ($Z=8$), `FCC` ($Z=12$).
