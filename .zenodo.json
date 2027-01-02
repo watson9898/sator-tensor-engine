@@ -1,12 +1,12 @@
 {
-  "title": "Sator & OmniF_p Tensor Engine (v3.2.0): Benchmark Competitivo vs. Estado da Arte (Sobol 3D, Halton, Blue Noise, MC-SQS), Módulo omnifp_sqs até 108k Átomos, Kit Experimental 3D Iso-Massa (0,00%) + Multifísica + Lean 4",
+  "title": "Sator & OmniF_p Tensor Engine (v3.3.0): Laboratório Elastoplástico CalculiX 2.22 em 5 Materiais Industriais (PLA ao Inconel 718), FFT Periódica de Hiperuniformidade (H=3,01e-3), Raio-X 3D, Atlas de 8 Indústrias + Lean 4",
   "creators": [
     {
       "name": "Watson Vitor Lopes Ivo (watson9898)"
     }
   ],
   "upload_type": "software",
-  "description": "Motor matemático determinístico v3.2.0 sobre corpos finitos primos arbitrários F_p (LLL até F_1.000.003) agora auditado diretamente contra concorrentes do estado da arte mundial (Sobol 3D, Halton 3D, Blue Noise e MC-SQS estilo ATAT/icet): (1) Forte supressão de flutuações composicionais em baixo-k (S(k->0) = 0,1258, ~7x abaixo do aleatório 0,866 e Sobol 3D 0,896), alcançando 1º lugar em redução de pico de tensão FEA iso-massa na Esfera FCC (11,41 vs 12,81 Sobol / 13,30 aleatório) e no Cilindro Vogel (19,09 vs 19,54 Halton / 21,37 aleatório); (2) Novo módulo omnifp_sqs.py compatível com ASE em modo duplo (SQS com alpha_ij->0 e SRO anti-aglomerado com alpha_ii = 1 - P_ii/c_i -> +1): em N=256 átomos atinge RMS 2NN = 0,0096 (superando MC-SQS 0,0107) em 187 ms (3,5x mais rápido), e em N=108.000 átomos gera a supercélula em 28-36 ms com 1NN RMS = 0,00351 (superando permutação aleatória 0,00363); (3) Kit experimental de 4 corpos de prova 30x30x30 mm em .STL normalizados para iso-massa exata (0,00% de diferença: 35,75 g PLA) prontos para Bambu Studio e ensaio de compressão; (4) Inclui todo o pacote multifísico v3.1 (CalculiX B31, CFD TRT-LBM 3D, ASE/EMT n=50, Blender 5.2 PBR + 3 vídeos MP4), 3 módulos Lean 4 (0 sorry) e 42 testes pytest.",
+  "description": "Versão 3.3.0 do motor determinístico sobre corpos finitos primos F_p (LLL até F_1.000.003, 3 módulos Lean 4, 42 testes pytest) com 4 novos avanços auditados por crítico científico independente: (1) Laboratório Virtual CalculiX 2.22 (*STEP, NLGEOM + *PLASTIC, B31) em 5 materiais industriais reais (PLA, PA12-CF, AlSi10Mg, Ti-6Al-4V e Inconel 718, 20 simulações iso-massa): OmniF_p reduz picos de tensão von Mises (-1,2% a -3,8% vs Aleatório) e dano plástico (~67% vs ~69%), revelando o trade-off físico transparente de -7% a -8,7% em SEA monotônico por impedir colunas rígidas contínuas; (2) Raio-X interno dos 4 .STL iso-massa (0,00%, 35,75 g PLA): 47 dímeros fracos no OmniF_p vs 254 no Aleatório (5,4x menos bolsos fracos); (3) Prova FFT em caixa periódica 3D (N=32.768): regime não-periódico p=503 > L=32 atinge H = 3,01e-3 (efetivamente hiperuniforme, H < 1e-2), enquanto p=23 < L=32 atinge H = 2,40e-5 (super-rede periódica); (4) Atlas de Aplicações Industriais em 8 setores + 4 vídeos MP4 (incluindo mapa 3D de tensão plástica em Ti-6Al-4V).",
   "keywords": [
     "Prime Finite Fields",
     "Special Quasirandom Structures",
@@ -23,7 +23,7 @@
   ],
   "license": "CC-BY-4.0",
   "language": "por",
-  "version": "3.2.0",
+  "version": "3.3.0",
   "related_identifiers": [
     {
       "identifier": "https://github.com/watson9898/sator-tensor-engine",

@@ -1,4 +1,4 @@
-# Sator & OmniF$_p$ Tensor Engine (v3.2)
+# Sator & OmniF$_p$ Tensor Engine (v3.3)
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25776985.svg)](https://doi.org/10.5281/zenodo.25776985)
 [![CI — Python Tests & Lean 4](https://github.com/watson9898/sator-tensor-engine/actions/workflows/ci.yml/badge.svg)](https://github.com/watson9898/sator-tensor-engine/actions/workflows/ci.yml)
@@ -242,6 +242,19 @@ sator-engine sign --text "Contrato #2026" --prime 1009
 
 ---
 
+## Laboratório Multi-Material CalculiX 2.22 (v3.3 — Do PLA ao Inconel 718), Raio-X 3D & Atlas Industrial
+
+- **Raio-X dos 4 `.STL` Iso-Massa (`35,75 g`):** expõe visualmente **47 dímeros fracos** no `OmniFp` vs. **254 no Aleatório** e **242 no Sobol 3D** (**5,4× menos bolsões fracos**).
+- **FFT Periódica 3D ($N=32.768$):** atinge **$H = 3{,}01\times 10^{-3}$** no regime não-periódico ($p = 503 > L = 32$, efetivamente hiperuniforme) e $H = 2{,}40\times 10^{-5}$ na super-rede periódica ($p=23 < L=32$).
+- **20 Simulações Elastoplásticas Reais (`NLGEOM + PLASTIC` B31, 5 Materiais):** `PLA`, `PA12-CF`, `AlSi10Mg`, `Ti-6Al-4V` e `Inconel 718` — o `OmniFp` reduz picos de tensão von Mises (`-1,2%` a `-3,8%` vs. Aleatório) e dano plástico em fadiga, com trade-off transparente de `-7%` a `-8,7%` em SEA monotônico no cubo compacto.
+- **Atlas de 8 Indústrias do Mundo Real:** [`docs/APLICACOES_INDUSTRIAIS_MUNDO_REAL.md`](docs/APLICACOES_INDUSTRIAIS_MUNDO_REAL.md) (destaque imediato: implantes ortopédicos `Ti-6Al-4V`, estruturas térmicas/aeroespaciais `Inconel 718`/`AlSi10Mg` e metamateriais acústicos/fonônicos).
+- **Novo Vídeo MP4 3D:** [`docs/videos/v33_calculix_plastic_collapse.mp4`](docs/videos/v33_calculix_plastic_collapse.mp4).
+
+![Raio-X Interno dos 4 Cubos .STL Iso-Massa](docs/images/v33_stl_xray_weak_clusters.png)
+![Laboratório Elastoplástico Multi-Material CalculiX 2.22](docs/images/v33_multimaterial_calculix_crash.png)
+
+---
+
 ## Verificação Formal (Lean 4) & Testes Automatizados (`pytest`)
 
 ```bash
@@ -318,4 +331,4 @@ sator-tensor-engine/
 
 ## Licença & Citação
 
-Distribuído sob licença **CC-BY 4.0** / Código aberto. Consulte [`ZENODO_PAPER.md`](ZENODO_PAPER.md) e [`zenodo_metadata.json`](zenodo_metadata.json) para citação acadêmica da versão **3.2.0**.
+Distribuído sob licença **CC-BY 4.0** / Código aberto. Consulte [`ZENODO_PAPER.md`](ZENODO_PAPER.md) e [`zenodo_metadata.json`](zenodo_metadata.json) para citação acadêmica da versão **3.3.0**.

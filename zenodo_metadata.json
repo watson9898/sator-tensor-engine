@@ -1,5 +1,5 @@
 {
-  "title": "Sator & OmniF_p Tensor Engine (v3.2.0): Benchmark Competitivo vs. Estado da Arte (Sobol 3D, Halton, Blue Noise, MC-SQS), Módulo omnifp_sqs até 108k Átomos, Kit Experimental 3D Iso-Massa (0,00%) + Multifísica + Lean 4",
+  "title": "Sator & OmniF_p Tensor Engine (v3.3.0): Laboratório Elastoplástico CalculiX 2.22 em 5 Materiais Industriais (PLA ao Inconel 718), FFT Periódica de Hiperuniformidade (H=3,01e-3), Raio-X 3D, Atlas de 8 Indústrias + Lean 4",
   "creators": [
     {
       "name": "Watson Vitor Lopes Ivo (watson9898)"
@@ -7,7 +7,7 @@
   ],
   "upload_type": "publication",
   "publication_type": "preprint",
-  "description": "Motor matemático determinístico v3.2.0 sobre corpos finitos primos arbitrários F_p, auditado diretamente contra Sobol 3D, Halton 3D, Blue Noise e MC-SQS (estilo ATAT/icet): forte supressão de flutuações composicionais em baixo-k (S(k->0) = 0,1258, ~7x vs aleatório/Sobol), 1º lugar em redução de pico de tensão FEA iso-massa na Esfera FCC e Cilindro Vogel, módulo omnifp_sqs.py compatível com ASE (N=256 em 187 ms com RMS 2NN = 0,0096; N=108.000 átomos em 28-36 ms com 1NN RMS = 0,00351), kit experimental de 4 peças .STL 30x30x30 mm em iso-massa exata (0,00%, 35,75 g PLA), além de CalculiX B31, CFD TRT-LBM 3D, ASE/EMT (n=50), Blender 5.2 PBR, 3 vídeos MP4, 3 módulos Lean 4 (0 sorry) e 42 testes pytest.",
+  "description": "Versão 3.3.0 com Laboratório Virtual Elastoplástico CalculiX 2.22 (NLGEOM + PLASTIC B31) em 5 materiais industriais (PLA, PA12-CF, AlSi10Mg, Ti-6Al-4V e Inconel 718), Raio-X interno dos 4 .STL iso-massa (47 vs 254 dímeros fracos), prova FFT em caixa periódica 3D (H = 3,01e-3 para p=503 > L=32), Atlas de Aplicações em 8 indústrias, 4 vídeos MP4, 3 módulos Lean 4 (0 sorry) e 42 testes pytest.",
   "keywords": [
     "Prime Finite Fields",
     "Special Quasirandom Structures",

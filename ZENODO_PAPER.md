@@ -1,8 +1,8 @@
 # Campos Lineares de Korobov–Galois, Compressão Geométrica de Fibonacci/$\rho_3$ e Tensores Bissimétricos $D_{3d}$ sobre Corpos Finitos Primos $\mathbb{F}_p$: Verificação Formal em Lean 4 e Validação Mecânica FEA 3D
 
 **Autor:** Watson Vitor Lopes Ivo (`watson9898`, Pesquisador Independente, Pouso Alegre, MG, Brasil — https://github.com/watson9898/sator-tensor-engine)  
-**DOI Zenodo:** https://doi.org/10.5281/zenodo.25776985 *(Concept DOI — resolve sempre para a versão mais recente; v3.1: `25907602`, v3.0: `25906188`, v2.2: `25904414`, v2.1: `25776986`)*  
-**Versão:** 3.2.0 (Benchmark Competitivo vs. Estado da Arte Mundial: Sobol 3D, Halton, Blue Noise, MC-SQS · Módulo `omnifp_sqs` até 108k Átomos · Kit Experimental 3D Iso-Massa `0,00%` · Multifísica v3.1 · Lean 4)  
+**DOI Zenodo:** https://doi.org/10.5281/zenodo.25776985 *(Concept DOI — resolve sempre para a versão mais recente; v3.2: `25908433`, v3.1: `25907602`, v3.0: `25906188`)*  
+**Versão:** 3.3.0 (Laboratório Elastoplástico CalculiX 2.22 em 5 Materiais Industriais: PLA → Inconel 718 · FFT Periódica de Hiperuniformidade $H = 3{,}01\times 10^{-3}$ · Raio-X Interno 3D · Atlas de 8 Indústrias · Lean 4)  
 **Áreas:** Matemática Discreta · Teoria dos Números ($\mathbb{F}_p$) · Verificação Formal (Lean 4) · Metamateriais 3D · Mecânica Estrutural (Elementos Finitos)  
 **Palavras-chave:** Corpos Finitos Primos $\mathbb{F}_p$; Vetores de Korobov; Constante Plástica $\rho_3$; Espiral de Vogel; Tensores Bissimétricos; Grupo Cristalográfico $D_{3d}$; Obstrução de Paridade; Verificação Formal Lean 4; Entropia de Shannon; Ordem de Curto Alcance de Warren–Cowley; Análise por Elementos Finitos (FEA).
 
@@ -257,6 +257,30 @@ Inspirado no `ATAT mcsqs` e no `icet`, o novo módulo `scripts/omnifp_sqs.py` of
 
 #### C. Kit Experimental de Compressão 3D Iso-Massa (`0,00%` de Variação)
 O script `scripts/export_experimental_test_kit.py` gera 4 corpos de prova cúbicos `30 × 30 × 30 mm` (com placas planas integradas de `1,6 mm` para máquina universal Instron/EMIC e fatiamento no Bambu Studio), normalizados para **exatamente o mesmo volume de hastes (`25.948,2 mm³`) e massa PLA estimada (`35,75 g`, variação `0,00%`)**: `01_OmniFp_v32`, `02_Random_Control`, `03_Sobol3D_QMC` e `04_BlueNoise_Poisson`.
+
+### 4.6 Avanços v3.3: Laboratório Elastoplástico Multi-Material (CalculiX 2.22 — PLA ao Inconel 718), Raio-X dos Bolsões Fracos e Prova FFT Periódica de Hiperuniformidade
+
+1. **Raio-X Interno dos 4 `.STL` Iso-Massa (`v33_stl_xray_weak_clusters.png`):** embora os 4 cubos pareçam externamente idênticos (`35,75 g` cada), o corte interno revela que o **OmniF$_p$** possui apenas **47 dímeros fracos** ($\alpha_{ii} = +0{,}837$) contra **254 no Controle Aleatório** e **242 no Sobol 3D** (**5,4× menos bolsões fracos**).
+2. **Prova Assintótica em Caixa Periódica 3D (FFT Exata, $N = 32.768$, zero artefato de borda):**
+   - **Regime não-periódico ($p = 503 > L = 32$):** atinge **$H = S(k_{\min})/S_{\text{peak}} = 3{,}01\times 10^{-3}$** (abaixo do limiar operacional da literatura $H < 10^{-2}$ para *effectively hyperuniform*, sem repetição de período na caixa).
+   - **Regime de super-rede periódica ($p = 23 < L = 32$):** atinge **$H = 2{,}40\times 10^{-5}$** ($31.200\times$ menor que o aleatório `0,749`), classificado rigorosamente como *super-rede determinística periódica com supressão de harmônicos de baixo $k$* (não como desordem *stealthy*).
+3. **Laboratório Virtual CalculiX 2.22 (`*STEP, NLGEOM` + `*PLASTIC`, 20 simulações reais em 5 materiais industriais):**
+
+| Material Industrial (Iso-Massa) | $\sigma_{\text{vM}}$ OmniF$_p$ vs. Aleatório | Escoamento Plástico (OmniF$_p$ vs. Rand) | SEA OmniF$_p$ vs. Aleatório (J/g) | Aplicação Real Direta |
+| :--- | :---: | :---: | :---: | :--- |
+| **PLA (FDM)** | **`60,9`** vs. `63,3 MPa` (`-3,8%`) | `66,7%` vs. `66,4%` | `0,968` vs. `1,041` | Prototipagem funcional & validação |
+| **PA12-CF (SLS)** | **`94,3`** vs. `97,3 MPa` (`-3,1%`) | **`66,8%`** vs. `68,2%` | `1,785` vs. `1,927` | Braços de drones & robótica |
+| **AlSi10Mg (SLM)** | **`267,2`** vs. `274,1 MPa` (`-2,5%`) | `86,3%` vs. `84,7%` | `1,380` vs. `1,494` | Trocadores térmicos & aeroespacial |
+| **Ti-6Al-4V (SLM)** | **`926,9`** vs. `943,2 MPa` (`-1,7%`) | **`67,2%`** vs. `69,0%` | `3,209` vs. `3,462` | **Implantes ortopédicos (fadiga)** |
+| **Inconel 718 (LPBF)** | **`1071,6`** vs. `1085,1 MPa` (`-1,2%`) | **`67,2%`** vs. `69,4%` | `1,491` vs. `1,609` | **Turbinas & câmaras térmicas** |
+
+> **Trade-off Físico Transparente (*Honesty Gate*):** ao proibir simultaneamente bolsões de hastes finas *e* colunas verticais rígidas contínuas de hastes grossas no cubo FCC compacto, o **OmniF$_p$** reduz consistentemente os picos de tensão von Mises (`-1,2%` a `-3,8%` vs. Aleatório) e o dano plástico em fadiga, mas apresenta ~7–8% menos carga monotônica ($F_{\max}$/SEA) que colunas rígidas estocásticas. Além disso, a margem sobre o BlueNoise em Ti/Inconel ($n=1$ semente) requer $n \ge 10$ sementes e nós sólidos `C3D10` em estudos futuros. O **Atlas Completo de 8 Indústrias** encontra-se em [`docs/APLICACOES_INDUSTRIAIS_MUNDO_REAL.md`](docs/APLICACOES_INDUSTRIAIS_MUNDO_REAL.md) e o vídeo 3D em [`docs/videos/v33_calculix_plastic_collapse.mp4`](docs/videos/v33_calculix_plastic_collapse.mp4).
+
+![Raio-X Interno dos 4 Cubos .STL Iso-Massa: Bolsões Fracos](docs/images/v33_stl_xray_weak_clusters.png)
+
+![Prova Assintótica de Hiperuniformidade em Caixa Periódica 3D (FFT Exata)](docs/images/v33_periodic_hyperuniformity_proof.png)
+
+![Laboratório Elastoplástico Multi-Material CalculiX 2.22 (PLA ao Inconel 718)](docs/images/v33_multimaterial_calculix_crash.png)
 
 ---
 

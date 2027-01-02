@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "sator-tensor-engine"
-version = "3.2.0"
-description = "Universal shape-agnostic Korobov-Galois / Plastic-rho3 + LLL algebraic fields, omnifp_sqs (dual SQS/SRO O(N) up to 108k atoms, ASE-ready), SOTA benchmark (Sobol 3D, Halton 3D, Blue Noise, MC-SQS, S(k) low-k suppression), CalculiX B31, TRT-LBM 3D CFD, ASE/EMT HEA, 0.00% iso-mass 3D print kit, and Lean 4 formal proofs over arbitrary prime finite fields F_p."
+version = "3.3.0"
+description = "Universal shape-agnostic Korobov-Galois / Plastic-rho3 + LLL algebraic fields, CalculiX 2.22 NLGEOM+PLASTIC 5-material Crash-Lab (PLA to Inconel 718), periodic-box FFT hyperuniformity (H=3.01e-3 for p>L), omnifp_sqs (108k atoms), 0.00% iso-mass 3D print kit, 8-industry Applications Atlas, and Lean 4 formal proofs over F_p."
 readme = "README.md"
 requires-python = ">=3.10"
 license = "CC-BY-4.0"
