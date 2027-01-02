@@ -3,7 +3,7 @@ name: sator-tensor-engine
 description: Motor algébrico determinístico v3.1 sobre corpos finitos primos arbitrários F_p (sem teto numérico — validado até F_1.000.003 via redução de reticulados LLL). Combina tensores bissimétricos D_3d, campos híbridos Korobov-Galois / Constante Plástica rho_3, Quasicristal Icosaédrico 3D (6D->3D via phi), TPMS Gyroid modulado por Phi_p, estruturas comprimidas Fibonacci+Pi, adaptador universal de qualquer malha .STL/.OBJ (--shape mesh), análise espectral/fonônica (Fiedler lambda_2 + K phi = omega^2 M phi), validação em vigas Timoshenko 3D (CalculiX 2.22), CFD em meios porosos 3D (TRT-LBM D3Q19), relaxação atomística & MD 300 K (ASE/EMT HEA), showcase fotorrealista Blender 5.2 e provas formais paramétricas em Lean 4.
 ---
 
-# Sator & OmniF$_p$ Tensor Engine Skill (`sator-tensor-engine` v3.1)
+# Sator & OmniF$_p$ Tensor Engine Skill (`sator-tensor-engine` v3.2)
 
 Motor matemático 100% determinístico sobre **qualquer corpo finito primo $\mathbb{F}_p$** ($p \ge 5$, sem limite fixo em 23):
 - **Núcleo v1.0 ($D_2 \to D_{3d}$):** 9 órbitas independentes + elevação harmônica 3D + Teorema do Invariante Universal $\Sigma_{\text{ciclo}} = s_0 + p(p+1)$.

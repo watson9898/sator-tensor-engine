@@ -1,8 +1,8 @@
 # Campos Lineares de Korobov–Galois, Compressão Geométrica de Fibonacci/$\rho_3$ e Tensores Bissimétricos $D_{3d}$ sobre Corpos Finitos Primos $\mathbb{F}_p$: Verificação Formal em Lean 4 e Validação Mecânica FEA 3D
 
 **Autor:** Watson Vitor Lopes Ivo (`watson9898`, Pesquisador Independente, Pouso Alegre, MG, Brasil — https://github.com/watson9898/sator-tensor-engine)  
-**DOI Zenodo:** https://doi.org/10.5281/zenodo.25776985 *(Concept DOI — resolve sempre para a versão mais recente; v3.0: `25906188`, v2.2: `25904414`, v2.1: `25776986`)*  
-**Versão:** 3.1.0 (Passo 5 Multifísico: CFD TRT-LBM 3D · Física Atômica Bulk PBC ASE/EMT `n=50` · Showcase PBR Blender 5.2.3 · CalculiX 2.22 B31 · LLL até $\mathbb{F}_{1.000.003}$ · Lean 4)  
+**DOI Zenodo:** https://doi.org/10.5281/zenodo.25776985 *(Concept DOI — resolve sempre para a versão mais recente; v3.1: `25907602`, v3.0: `25906188`, v2.2: `25904414`, v2.1: `25776986`)*  
+**Versão:** 3.2.0 (Benchmark Competitivo vs. Estado da Arte Mundial: Sobol 3D, Halton, Blue Noise, MC-SQS · Módulo `omnifp_sqs` até 108k Átomos · Kit Experimental 3D Iso-Massa `0,00%` · Multifísica v3.1 · Lean 4)  
 **Áreas:** Matemática Discreta · Teoria dos Números ($\mathbb{F}_p$) · Verificação Formal (Lean 4) · Metamateriais 3D · Mecânica Estrutural (Elementos Finitos)  
 **Palavras-chave:** Corpos Finitos Primos $\mathbb{F}_p$; Vetores de Korobov; Constante Plástica $\rho_3$; Espiral de Vogel; Tensores Bissimétricos; Grupo Cristalográfico $D_{3d}$; Obstrução de Paridade; Verificação Formal Lean 4; Entropia de Shannon; Ordem de Curto Alcance de Warren–Cowley; Análise por Elementos Finitos (FEA).
 
@@ -214,10 +214,49 @@ Para eliminar viés de segregação superficial, simulamos uma supercélula peri
 
 ![Showcase Fotorrealista PBR em Blender 5.2.3 — 4 Arquiteturas OmniFp v3.1](docs/images/v31_blender_studio_hero.png)
 
-> **Vídeos Científicos em MP4 (Anexos no GitHub Release & Zenodo v3.1.0):**
+> **Vídeos Científicos em MP4 (Anexos no GitHub Release & Zenodo v3.1.0–v3.2.0):**
 > - [`docs/videos/v31_blender_360_turntable.mp4`](docs/videos/v31_blender_360_turntable.mp4) — Turntable 360° fotorrealista PBR em Blender 5.2.3.
 > - [`docs/videos/v31_cfd_flow_tomography.mp4`](docs/videos/v31_cfd_flow_tomography.mp4) — Tomografia 3D do escoamento TRT-LBM no Gyroid TPMS.
 > - [`docs/videos/v31_atomistic_hea_300k.mp4`](docs/videos/v31_atomistic_hea_300k.mp4) — Dinâmica molecular NVT 300 K da liga HEA `Cu-Ni-Pd-Pt-Ag` (ASE/EMT).
+
+### 4.5 Benchmark Competitivo v3.2: Comparação Direta com o Estado da Arte Mundial (Sobol 3D, Halton 3D, Blue Noise, MC-SQS) e Kit Experimental 3D Iso-Massa
+
+Para eliminar comparações apenas contra ruído branco aleatório, auditamos o motor **OmniF$_p$ v3.2** diretamente contra referências industriais e acadêmicas consolidadas:
+
+#### A. Metamateriais 3D: Fator de Estrutura $S(k)$ e FEA Iso-Massa vs. QMC & Blue Noise
+Calculamos o fator de estrutura composicional estático $S_c(k)$ (subtraída a média de ocupação $\delta_c = \mathbf{1}_{c} - 1/k$) e o pico adimensional de tensão axial $\sigma_{\max}$ ($E_s = 1000$, deformação $1\%$) sob **massa e composição idênticas**:
+
+| Método (Massa Idêntica, $k=5$) | $S(k\to 0)$ Médio (Esfera FCC) | $\sigma_{\max}$ Esfera FCC | $\sigma_{\max}$ Cilindro Vogel | $\sigma_{\max}$ Quasicristal 6D | $\alpha_{ii} = 1 - P_{ii}/c_i$ (FCC) |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **OmniF$_p$ v3.2** | **`0,1258`** *(~7× menor)* | **`11,41`** *(1º lugar)* | **`19,09`** *(1º lugar)* | `15,85` | **`+0,856`** |
+| **Sobol 3D (QMC)** | `0,8964` | `12,81` | `19,76` | **`15,58`** | `-0,017` |
+| **Halton 3D (QMC)** | `1,2249` | `14,74` | `19,54` | `15,63` | `-0,148` |
+| **Blue Noise (Greedy Max-Min)** | `2,4423`* | `15,88` | `20,93` | `16,20` | `+0,146` |
+| **Aleatório ($n=15$)** | `0,8663` | `13,30` | `21,37` | `16,15` | `+0,023` |
+
+![Benchmark Competitivo v3.2: Fator de Estrutura S(k) e FEA vs. Estado da Arte](docs/images/v32_sota_structure_factor_fea.png)
+
+#### B. Módulo `omnifp_sqs.py` (Compatível com `ASE`) vs. MC-SQS (`ATAT mcsqs` / `icet`) até $N = 108.000$ Átomos
+Inspirado no `ATAT mcsqs` e no `icet`, o novo módulo `scripts/omnifp_sqs.py` oferece dois modos determinísticos: **`mode="sqs"`** ($\alpha_{ij}^{(1,2)} \to 0$) e **`mode="anti_cluster"`** ($\alpha_{ii}^{(1)} \to +1$):
+
+| Cenário / Escala (FCC 5-elem `Cu-Ni-Pd-Pt-Ag`) | Tempo de Geração | 1NN RMS $|\alpha_{ij}|$ | 2NN RMS $|\alpha_{ij}|$ | 1NN $\bar{\alpha}_{ii} = 1 - P_{ii}/c_i$ |
+| :--- | :---: | :---: | :---: | :---: |
+| **`N = 256` — Aleatório (1 amostra)** | `< 1 ms` | `0,0800` | `0,0748` | `+0,0098` |
+| **`N = 256` — MC-SQS (5000 swaps SA)** | `645,9 ms` | **`0,0077`** | `0,0107` | `+0,0041` |
+| **`N = 256` — `omnifp_sqs` (modo SQS)** | **`186,8 ms`** *(3,5× mais rápido)* | `0,0120` | **`0,0096`** | `-0,0089` |
+| **`N = 256` — `omnifp_sqs` (anti-cluster)** | `164,0 ms` | `0,4201` | `0,5191` | **`+0,8375`** |
+| **`N = 108.000` — `omnifp_sqs` (SQS $O(N)$)** | **`28,4–35,7 ms`** | **`0,00351`** | `0,00688` | **`-0,00024`** |
+| **`N = 108.000` — Permutação Aleatória** | `~10 ms` | `0,00363` | `0,00628` | `-0,00060` |
+
+![Escalabilidade O(N) do omnifp_sqs até 108.000 Átomos vs. MC-SQS](docs/images/v32_omnifp_sqs_scaling_benchmark.png)
+
+> **Salvaguardas Obrigatórias v3.2 (*Honesty Gate*):**
+> 1. **Supressão em baixo-$k$, não hiperuniformidade assintótica estrita:** $S(k \to 0) = 0{,}1258$ demonstra forte supressão composicional ($\sim 7\times$ abaixo de Sobol/Aleatório) na esfera FCC finita; a classificação de hiperuniformidade estrita ($H \lesssim 10^{-4}$) requer validação futura em caixa periódica $L \to \infty$. O pico do *Greedy Blue Noise* (`2,4423`) decorre da atribuição sequencial de classes.
+> 2. **Escopo do `omnifp_sqs` vs. `mcsqs`/`icet`:** o `omnifp_sqs` otimiza pares 1NN/2NN (não tripletos/quadrupletos como `mcsqs`/`icet`), sendo ideal como *warm-start* determinístico rápido e gerador $O(N)$ de supercélulas gigantes ($N > 10^4$) para MD/MLIP. Em $N = 256$, a composição 5-elementos é quase-equiatômica (`52/51/51/51/51`).
+> 3. **Convenção de sinal de Warren–Cowley:** em todas as tabelas usamos $\alpha_{ii} = 1 - P_{ii}/c_i$ ($\alpha_{ii} > 0$ = repulsão de pares iguais; $\alpha_{ii} = 0$ = SQS ideal).
+
+#### C. Kit Experimental de Compressão 3D Iso-Massa (`0,00%` de Variação)
+O script `scripts/export_experimental_test_kit.py` gera 4 corpos de prova cúbicos `30 × 30 × 30 mm` (com placas planas integradas de `1,6 mm` para máquina universal Instron/EMIC e fatiamento no Bambu Studio), normalizados para **exatamente o mesmo volume de hastes (`25.948,2 mm³`) e massa PLA estimada (`35,75 g`, variação `0,00%`)**: `01_OmniFp_v32`, `02_Random_Control`, `03_Sobol3D_QMC` e `04_BlueNoise_Poisson`.
 
 ---
 
@@ -233,7 +272,8 @@ Com transparência metodológica, situamos o motor frente a problemas clássicos
 ## 6. Reprodutibilidade e Referências
 
 - **Provas Lean 4 (0 erros, 0 `sorry`):** `lean lean/SatorF23.lean && lean lean/OmniF23Proofs.lean && lean lean/OmniFpGeneral.lean`
-- **Pacote Python & Testes (40/40):** `pip install -e ".[dev,multiphysics]" && pytest -v`
+- **Pacote Python & Testes (42/42):** `pip install -e ".[dev,multiphysics]" && pytest -v`
+- **Benchmark Competitivo SOTA & Kit Experimental 3D:** `python scripts/sota_competitive_benchmark.py` e `python scripts/export_experimental_test_kit.py`
 - **Auditoria CalculiX 2.22 (Timoshenko B31):** `omni-ccx --trials 10`
 - **Auditoria CFD TRT-LBM 3D & Atomística ASE/EMT:** `python scripts/cfd_lbm_porous_audit.py` e `python scripts/atomistic_ase_emt_audit.py`
 - **Showcase PBR Blender 5.2.3:** `blender --background --python scripts/blender_render_showcase.py`

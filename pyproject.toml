@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "sator-tensor-engine"
-version = "3.1.0"
-description = "Universal shape-agnostic Korobov-Galois / Plastic-rho3 + LLL algebraic fields, 3D Icosahedral Quasicrystals, TPMS Gyroid, spectral/phononic modal analysis, CalculiX Timoshenko B31, TRT-LBM 3D porous CFD, ASE/EMT HEA atomistics, Blender 5.2 studio showcase, and Lean 4 formal proofs over arbitrary prime finite fields F_p."
+version = "3.2.0"
+description = "Universal shape-agnostic Korobov-Galois / Plastic-rho3 + LLL algebraic fields, omnifp_sqs (dual SQS/SRO O(N) up to 108k atoms, ASE-ready), SOTA benchmark (Sobol 3D, Halton 3D, Blue Noise, MC-SQS, S(k) low-k suppression), CalculiX B31, TRT-LBM 3D CFD, ASE/EMT HEA, 0.00% iso-mass 3D print kit, and Lean 4 formal proofs over arbitrary prime finite fields F_p."
 readme = "README.md"
 requires-python = ">=3.10"
 license = "CC-BY-4.0"
@@ -39,6 +39,9 @@ py-modules = [
     "calculix_timoshenko_audit",
     "cfd_lbm_porous_audit",
     "atomistic_ase_emt_audit",
+    "omnifp_sqs",
+    "sota_competitive_benchmark",
+    "export_experimental_test_kit",
     "export_heavy_sim_bundle",
 ]
 

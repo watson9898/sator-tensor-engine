@@ -406,3 +406,35 @@ def test_ase_emt_pbc_fcc_supercell_builder():
     assert len(atoms) == 32
     assert all(len(nbrs) == 12 for nbrs in adj)
     assert idx_int.shape == (32, 3)
+
+
+def test_omnifp_sqs_dual_mode_and_108k_scaling():
+    """Validates omnifp_sqs in both SQS (alpha->0) and anti_cluster (alpha->+1) modes plus O(N) scaling."""
+    import omnifp_sqs as sqs
+
+    r_sqs = sqs.generate_omnifp_alloy(supercell=(4, 4, 4), mode="sqs", max_sqs_swaps=800)
+    r_ac = sqs.generate_omnifp_alloy(supercell=(4, 4, 4), mode="anti_cluster")
+    shells = sqs.build_pbc_neighbor_shells(r_sqs["coords"], r_sqs["cell"], "FCC", a=3.80, max_shells=2)
+    wc_sqs = sqs.warren_cowley_multishell(r_sqs["classes"], shells, k=5)
+    wc_ac = sqs.warren_cowley_multishell(r_ac["classes"], shells, k=5)
+
+    assert r_sqs["n_atoms"] == 256
+    assert wc_sqs[1]["rms_alpha_all"] < 0.025  # tight SQS target near 0
+    assert wc_ac[1]["mean_alpha_ii"] > 0.70    # strong anti-clustering
+
+    # Fast O(N) scaling check at N = 16,384 atoms (< 1s)
+    r_big = sqs.generate_omnifp_alloy(supercell=(16, 16, 16), mode="sqs", max_sqs_swaps=0)
+    assert r_big["n_atoms"] == 16384
+    assert r_big["runtime_ms"] < 2000.0
+
+
+def test_sota_structure_factor_low_k_suppression():
+    """Verifies OmniFp achieves strong low-k structure-factor suppression vs random."""
+    pytest.importorskip("scipy")
+    import sota_competitive_benchmark as sota
+
+    st = omni.build_by_shape_name("sphere", lattice="FCC", radius=2.6, k_classes=5)
+    _, sk_omni = sota.compute_class_structure_factor(st.coords, st.classes_k, k=5, n_k=12)
+    rng = np.random.default_rng(7)
+    _, sk_rand = sota.compute_class_structure_factor(st.coords, rng.permutation(st.classes_k), k=5, n_k=12)
+    assert float(np.mean(sk_omni[:3])) < 0.5 * float(np.mean(sk_rand[:3]))

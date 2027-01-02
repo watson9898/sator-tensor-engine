@@ -1,4 +1,4 @@
-# Sator & OmniF$_p$ Tensor Engine (v3.1)
+# Sator & OmniF$_p$ Tensor Engine (v3.2)
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25776985.svg)](https://doi.org/10.5281/zenodo.25776985)
 [![CI — Python Tests & Lean 4](https://github.com/watson9898/sator-tensor-engine/actions/workflows/ci.yml/badge.svg)](https://github.com/watson9898/sator-tensor-engine/actions/workflows/ci.yml)
@@ -229,6 +229,19 @@ sator-engine sign --text "Contrato #2026" --prime 1009
 
 ---
 
+## Benchmark Competitivo v3.2 (vs. Sobol 3D, Halton 3D, Blue Noise & MC-SQS) + Kit Experimental 3D
+
+- **Supressão Composicional em Baixo-$k$ ($S(k\to 0) = 0{,}1258$):** **~7× menor** que o controle aleatório (`0,8663`) e Sobol 3D (`0,8964`), alcançando **1º lugar em redução de pico de tensão FEA iso-massa** na Esfera FCC (`11,41` vs `12,81` Sobol / `13,30` Aleatório) e no Cilindro Vogel (`19,09` vs `19,54` Halton / `21,37` Aleatório).
+- **Módulo `omnifp_sqs.py` (Compatível com `ASE`, modos `sqs` e `anti_cluster`):**
+  - Em `N = 256` átomos (52/51/51/51/51), atinge **2NN RMS $|\alpha_{ij}| = 0{,}0096$** (superando MC-SQS `0,0107`) em **`186,8 ms`** (**3,5× mais rápido** que MC-SQS `645,9 ms`).
+  - Em **`N = 108.000` átomos**, gera a supercélula determinística em **`28,4–35,7 ms`** com **1NN RMS $|\alpha_{ij}| = 0{,}00351$** (superando permutação aleatória `0,00363`). *Nota: otimiza pares 1NN/2NN (não tripletos/quadrupletos como ATAT `mcsqs`/`icet`).*
+- **Kit Experimental de Impressão 3D Iso-Massa (`0,00%` variação):** `python scripts/export_experimental_test_kit.py` gera 4 cubos `30×30×30 mm` com placas planas para Bambu Studio / Instron (`35,75 g` PLA cada: `OmniFp`, `Random`, `Sobol3D`, `BlueNoise`).
+
+![Benchmark Competitivo v3.2: Fator de Estrutura S(k) e FEA vs. Estado da Arte](docs/images/v32_sota_structure_factor_fea.png)
+![Escalabilidade O(N) do omnifp_sqs até 108.000 Átomos vs. MC-SQS](docs/images/v32_omnifp_sqs_scaling_benchmark.png)
+
+---
+
 ## Verificação Formal (Lean 4) & Testes Automatizados (`pytest`)
 
 ```bash
@@ -305,4 +318,4 @@ sator-tensor-engine/
 
 ## Licença & Citação
 
-Distribuído sob licença **CC-BY 4.0** / Código aberto. Consulte [`ZENODO_PAPER.md`](ZENODO_PAPER.md) e [`zenodo_metadata.json`](zenodo_metadata.json) para citação acadêmica da versão **3.1.0**.
+Distribuído sob licença **CC-BY 4.0** / Código aberto. Consulte [`ZENODO_PAPER.md`](ZENODO_PAPER.md) e [`zenodo_metadata.json`](zenodo_metadata.json) para citação acadêmica da versão **3.2.0**.

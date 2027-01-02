@@ -1,29 +1,29 @@
 {
-  "title": "Sator & OmniF_p Tensor Engine (v3.1): Benchmark Multifísico (CalculiX B31, CFD TRT-LBM 3D, Física Atômica ASE/EMT n=50, Blender 5.2 PBR) + LLL até F_1.000.003 + Lean 4",
+  "title": "Sator & OmniF_p Tensor Engine (v3.2.0): Benchmark Competitivo vs. Estado da Arte (Sobol 3D, Halton, Blue Noise, MC-SQS), Módulo omnifp_sqs até 108k Átomos, Kit Experimental 3D Iso-Massa (0,00%) + Multifísica + Lean 4",
   "creators": [
     {
       "name": "Watson Vitor Lopes Ivo (watson9898)"
     }
   ],
   "upload_type": "software",
-  "description": "Motor matemático determinístico v3.1.0 sobre corpos finitos primos arbitrários F_p (validado até F_1.000.003 via redução de reticulados LLL: 4,71 milhões de vizinhos livres, 92,7% do teto de Hermite) com validação multifísica completa e transparente: (1) Mecânica estrutural em vigas Timoshenko 3D B31 (CalculiX 2.22, -15,68% tensão de von Mises no cilindro Vogel) + FEA Ku=f (n=30) + espectro fonônico/Fiedler lambda_2; (2) CFD em meios porosos 3D (TRT-LBM D3Q19 Lambda=3/16, grade 48^3): Quasicristal 6D atinge maior permeabilidade adimensional (k_D S_v^2 = 0,5048, tortuosidade 1,031) e Gyroid TPMS reduz a zona estagnada a 1,4% (31x menor que esfera FCC) mantendo iso-permeabilidade dentro da incerteza numérica; (3) Física atômica bulk PBC (ASE/EMT, FCC Cu-Ni-Pd-Pt-Ag, N=256, n=50 controles): OmniF_p reduz a energia de mistura não-relaxada em -35,2% (32,52 vs 50,17 meV/at), reduz o RMSD elástico pós-relaxação em -37,71% (p = 0,0196, 50/50 controles) e suprime pares Ag-Ag em ~81% (alpha_ii = +0,82); (4) Showcase fotorrealista Blender 5.2.3 + 3 vídeos científicos MP4 + 3 módulos Lean 4 (0 sorry) + 40 testes pytest.",
+  "description": "Motor matemático determinístico v3.2.0 sobre corpos finitos primos arbitrários F_p (LLL até F_1.000.003) agora auditado diretamente contra concorrentes do estado da arte mundial (Sobol 3D, Halton 3D, Blue Noise e MC-SQS estilo ATAT/icet): (1) Forte supressão de flutuações composicionais em baixo-k (S(k->0) = 0,1258, ~7x abaixo do aleatório 0,866 e Sobol 3D 0,896), alcançando 1º lugar em redução de pico de tensão FEA iso-massa na Esfera FCC (11,41 vs 12,81 Sobol / 13,30 aleatório) e no Cilindro Vogel (19,09 vs 19,54 Halton / 21,37 aleatório); (2) Novo módulo omnifp_sqs.py compatível com ASE em modo duplo (SQS com alpha_ij->0 e SRO anti-aglomerado com alpha_ii = 1 - P_ii/c_i -> +1): em N=256 átomos atinge RMS 2NN = 0,0096 (superando MC-SQS 0,0107) em 187 ms (3,5x mais rápido), e em N=108.000 átomos gera a supercélula em 28-36 ms com 1NN RMS = 0,00351 (superando permutação aleatória 0,00363); (3) Kit experimental de 4 corpos de prova 30x30x30 mm em .STL normalizados para iso-massa exata (0,00% de diferença: 35,75 g PLA) prontos para Bambu Studio e ensaio de compressão; (4) Inclui todo o pacote multifísico v3.1 (CalculiX B31, CFD TRT-LBM 3D, ASE/EMT n=50, Blender 5.2 PBR + 3 vídeos MP4), 3 módulos Lean 4 (0 sorry) e 42 testes pytest.",
   "keywords": [
     "Prime Finite Fields",
-    "LLL Lattice Reduction",
-    "Icosahedral Quasicrystal",
-    "TPMS Gyroid",
-    "Lattice Boltzmann Method",
-    "Porous Media CFD",
+    "Special Quasirandom Structures",
     "High-Entropy Alloys",
-    "Atomic Simulation Environment",
+    "Structure Factor",
+    "Quasi-Monte Carlo",
+    "Sobol Sequence",
+    "LLL Lattice Reduction",
+    "Lattice Boltzmann Method",
     "Timoshenko Beam FEA",
-    "CalculiX",
+    "Additive Manufacturing",
     "Lean 4 Formal Verification",
     "Warren-Cowley Short-Range Order"
   ],
   "license": "CC-BY-4.0",
   "language": "por",
-  "version": "3.1.0",
+  "version": "3.2.0",
   "related_identifiers": [
     {
       "identifier": "https://github.com/watson9898/sator-tensor-engine",

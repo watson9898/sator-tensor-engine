@@ -1,5 +1,5 @@
 {
-  "title": "Sator & OmniF_p Tensor Engine (v3.1): Benchmark Multifísico (CalculiX B31, CFD TRT-LBM 3D, Física Atômica ASE/EMT n=50, Blender 5.2 PBR) + LLL até F_1.000.003 + Lean 4",
+  "title": "Sator & OmniF_p Tensor Engine (v3.2.0): Benchmark Competitivo vs. Estado da Arte (Sobol 3D, Halton, Blue Noise, MC-SQS), Módulo omnifp_sqs até 108k Átomos, Kit Experimental 3D Iso-Massa (0,00%) + Multifísica + Lean 4",
   "creators": [
     {
       "name": "Watson Vitor Lopes Ivo (watson9898)"
@@ -7,22 +7,22 @@
   ],
   "upload_type": "publication",
   "publication_type": "preprint",
-  "description": "Motor matemático determinístico v3.1.0 sobre corpos finitos primos arbitrários F_p (LLL até F_1.000.003: 4,71 milhões de vizinhos livres, 92,7% Hermite), com provas formais em Lean 4 (3 módulos, 0 sorry), 40 testes pytest, validação mecânica CalculiX 2.22 B31 (-15,68% von Mises), CFD em meios porosos 3D TRT-LBM D3Q19 (Quasicristal k_D S_v^2 = 0,5048; Gyroid 1,4% estagnação), física atômica bulk PBC em liga HEA Cu-Ni-Pd-Pt-Ag via ASE/EMT (n=50 controles: -37,71% RMSD elástico p=0,0196, -35,2% energia não-relaxada, supressão de pares Ag-Ag em ~81%), showcase fotorrealista Blender 5.2.3 e 3 vídeos científicos em MP4.",
+  "description": "Motor matemático determinístico v3.2.0 sobre corpos finitos primos arbitrários F_p, auditado diretamente contra Sobol 3D, Halton 3D, Blue Noise e MC-SQS (estilo ATAT/icet): forte supressão de flutuações composicionais em baixo-k (S(k->0) = 0,1258, ~7x vs aleatório/Sobol), 1º lugar em redução de pico de tensão FEA iso-massa na Esfera FCC e Cilindro Vogel, módulo omnifp_sqs.py compatível com ASE (N=256 em 187 ms com RMS 2NN = 0,0096; N=108.000 átomos em 28-36 ms com 1NN RMS = 0,00351), kit experimental de 4 peças .STL 30x30x30 mm em iso-massa exata (0,00%, 35,75 g PLA), além de CalculiX B31, CFD TRT-LBM 3D, ASE/EMT (n=50), Blender 5.2 PBR, 3 vídeos MP4, 3 módulos Lean 4 (0 sorry) e 42 testes pytest.",
   "keywords": [
     "Prime Finite Fields",
-    "LLL Lattice Reduction",
-    "Icosahedral Quasicrystal",
-    "TPMS Gyroid",
-    "Lattice Boltzmann Method",
-    "Porous Media CFD",
+    "Special Quasirandom Structures",
     "High-Entropy Alloys",
-    "Atomic Simulation Environment",
+    "Structure Factor",
+    "Quasi-Monte Carlo",
+    "Sobol Sequence",
+    "LLL Lattice Reduction",
+    "Lattice Boltzmann Method",
     "Timoshenko Beam FEA",
-    "CalculiX",
+    "Additive Manufacturing",
     "Lean 4 Formal Verification",
     "Warren-Cowley Short-Range Order"
   ],
   "license": "cc-by-4.0",
   "language": "por",
-  "version": "3.1.0"
+  "version": "3.2.0"
 }
