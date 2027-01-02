@@ -339,6 +339,17 @@ def test_spectral_fiedler_and_phononic_modal_spectrum():
     assert sp["omega_max"] > sp["omega_1"]
 
 
+def test_heavy_sim_bundle_exporter(tmp_path):
+    import export_heavy_sim_bundle as hsb
+    out_dir = str(tmp_path / "bundle")
+    info = hsb.generate_bundle(out_dir=out_dir, shape="fib_cylinder", radius=2.6, k_classes=5)
+    assert info["nodes"] >= 50
+    assert os.path.isfile(os.path.join(out_dir, "cfd_openfoam", "constant", "triSurface", "omni_part.stl"))
+    assert os.path.isfile(os.path.join(out_dir, "molecular_dynamics", "omni_structure.xyz"))
+    assert os.path.isfile(os.path.join(out_dir, "molecular_dynamics", "POSCAR"))
+    assert os.path.isfile(os.path.join(out_dir, "molecular_dynamics", "run_mace_relax.py"))
+
+
 def test_fea_analytical_single_bar_exact():
     """Verifies K_eff == E * A / L and sigma == E * strain on a single vertical bar."""
     coords = np.array([[0.0, 0.0, 0.0], [0.0, 0.0, 2.0]])

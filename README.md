@@ -226,7 +226,13 @@ pytest -v
 
 # Rodar auditoria física CalculiX 2.22 (Vigas Timoshenko 3D B31)
 omni-ccx --trials 10
+
+# Gerar pacote pronto para simulações pesadas (CFD OpenFOAM + MACE/LAMMPS — 0 tokens, aviso de disco incluso)
+python scripts/export_heavy_sim_bundle.py --shape fib_cylinder --out-dir heavy_sim_bundle
 ```
+
+> **Simulações Pesadas Opcionais (CFD Navier–Stokes & Dinâmica Molecular MACE/LAMMPS):**  
+> Consulte o tutorial completo em [`docs/TUTORIAL_CFD_E_DINAMICA_MOLECULAR.md`](docs/TUTORIAL_CFD_E_DINAMICA_MOLECULAR.md) ou dê clique duplo em `EXECUTAR_SIMULACAO_PESADA_CFD_MD.bat` (inclui aviso explícito de 2 GB–20 GB de dados em disco, 0 tokens de IA e instruções para compilar `.exe` com PyInstaller).
 
 ---
 
